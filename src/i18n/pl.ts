@@ -196,6 +196,13 @@ const pl = {
   resetText: "Usuniesz wszystkie ogłoszenia, firmy, banery, zdjęcia, wiadomości i adresy newslettera wszystkich użytkowników. Przykładowe treści pozostaną. Tego nie można cofnąć.",
   resetConfirm: "Wyczyść wszystko",
   resetDone: "Demo jest znowu puste",
+  loginTitle: "Jak chcesz się zalogować?",
+  loginSub: "Demo: wybierz rolę, hasło nie jest potrzebne",
+  roleAdvertiser: "Ogłoszeniodawca",
+  roleAdvertiserText: "Dodawaj ogłoszenia, promuj swoją firmę i zamawiaj banery.",
+  roleAdmin: "Administrator",
+  roleAdminText: "Sprawdzaj i zatwierdzaj publikacje oraz śledź przychody.",
+  roleContinue: "Dalej",
   weekdays: ["Pn", "Wt", "Śr", "Cz", "Pt", "So", "Nd"],
   categories: {
     construction: "Budownictwo",

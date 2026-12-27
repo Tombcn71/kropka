@@ -198,6 +198,13 @@ const nl: Dictionary = {
   resetText: "Je verwijdert alle geplaatste advertenties, bedrijven, banners, foto's, berichten en nieuwsbriefadressen van iedereen. De voorbeeldinhoud blijft staan. Dit kun je niet ongedaan maken.",
   resetConfirm: "Alles wissen",
   resetDone: "De demo is weer leeg",
+  loginTitle: "Hoe wil je inloggen?",
+  loginSub: "Demo: kies een rol, je hebt geen wachtwoord nodig",
+  roleAdvertiser: "Adverteerder",
+  roleAdvertiserText: "Plaats advertenties, promoot je bedrijf en bestel banners.",
+  roleAdmin: "Beheerder",
+  roleAdminText: "Controleer publicaties, keur ze goed en bekijk de omzet.",
+  roleContinue: "Doorgaan",
   weekdays: ["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"],
   categories: {
     construction: "Bouw",

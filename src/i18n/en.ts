@@ -198,6 +198,13 @@ const en: Dictionary = {
   resetText: "This removes all posted ads, businesses, banners, photos, messages and newsletter addresses from everyone. The sample content stays. This cannot be undone.",
   resetConfirm: "Clear everything",
   resetDone: "The demo is empty again",
+  loginTitle: "How would you like to log in?",
+  loginSub: "Demo: choose a role, no password needed",
+  roleAdvertiser: "Advertiser",
+  roleAdvertiserText: "Post ads, promote your business and order banners.",
+  roleAdmin: "Administrator",
+  roleAdminText: "Review and approve publications and see the revenue.",
+  roleContinue: "Continue",
   weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
   categories: {
     construction: "Construction",

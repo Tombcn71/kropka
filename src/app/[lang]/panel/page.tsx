@@ -10,12 +10,7 @@ export default async function AccountPage() {
   const { lang, t } = await getI18n();
   return (
     <div className={container}>
-      <PageHeading title={t.accountTitle} sub={t.accountSub} action={
-          <div className="flex flex-wrap gap-2">
-            <ButtonLink href={`/${lang}/beheer`} variant="outline">{t.adminTitle}</ButtonLink>
-            <ButtonLink href={`/${lang}`} variant="outline">{t.logout}</ButtonLink>
-          </div>
-        } />
+      <PageHeading title={t.accountTitle} sub={t.accountSub} action={<ButtonLink href={`/${lang}/login`} variant="outline">{t.logout}</ButtonLink>} />
       <Suspense fallback={<p className="text-muted-foreground">{t.loading}</p>}>
         <OwnAds />
       </Suspense>

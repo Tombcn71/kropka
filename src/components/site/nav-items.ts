@@ -7,5 +7,5 @@ export const navItems = [
   ["/blog", "navBlog"],
   ["/wydarzenia", "navEvents"],
   ["/cennik", "navPricing"],
-  ["/panel", "login"],
+  ["/login", "login"],
 ] as const;

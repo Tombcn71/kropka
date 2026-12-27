@@ -21,7 +21,7 @@ export default async function AdminPage() {
         action={
           <div className="flex flex-wrap gap-2">
             <ResetButton />
-            <ButtonLink href={`/${lang}/panel`} variant="outline">{t.navAccount}</ButtonLink>
+            <ButtonLink href={`/${lang}/login`} variant="outline">{t.logout}</ButtonLink>
           </div>
         }
       />

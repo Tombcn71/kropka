@@ -38,7 +38,7 @@ export function Header() {
   };
 
   // Op brede schermen staan home (logo) en account (knop) al apart in de balk.
-  const barItems = navItems.filter(([path]) => path !== "" && path !== "/panel");
+  const barItems = navItems.filter(([path]) => path !== "" && path !== "/login");
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background">
@@ -57,7 +57,7 @@ export function Header() {
             <Plus aria-hidden />
             <span className="max-sm:sr-only">{t.postAd}</span>
           </ButtonLink>
-          <ButtonLink href={`/${lang}/panel`} variant="outline" className="max-sm:w-11 max-sm:px-0">
+          <ButtonLink href={`/${lang}/login`} variant="outline" className="max-sm:w-11 max-sm:px-0">
             <UserRound aria-hidden />
             <span className="max-sm:sr-only">{t.login}</span>
           </ButtonLink>
