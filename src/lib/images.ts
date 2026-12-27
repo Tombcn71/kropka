@@ -1,6 +1,6 @@
 import "server-only";
 
-import { del, put } from "@vercel/blob";
+import { del, get, put } from "@vercel/blob";
 
 const maxBytes = 3_500_000;
 
@@ -11,14 +11,26 @@ export async function isAllowedImage(file: unknown): Promise<File | null> {
   return a === 0xff && b === 0xd8 && c === 0xff ? file : null;
 }
 
+// De Blob-opslag is privé: de site haalt foto's zelf op via /api/foto.
+const folder = "advertenties/";
+const route = "/api/foto/";
+
+/** Geeft het adres terug waarop de site de foto toont. */
 export async function storeImage(file: File) {
-  const { url } = await put("advertenties/foto.jpg", file, {
-    access: "public", addRandomSuffix: true, contentType: "image/jpeg",
+  const { pathname } = await put(`${folder}foto.jpg`, file, {
+    access: "private", addRandomSuffix: true, contentType: "image/jpeg",
   });
-  return url;
+  return route + pathname.slice(folder.length);
+}
+
+export async function readImage(name: string) {
+  if (!/^[\w-]+\.jpg$/.test(name)) return null;
+  const result = await get(folder + name, { access: "private" });
+  return result?.stream ?? null;
 }
 
 /** Opruimen mag de rest nooit laten mislukken. */
 export async function removeImage(url: string | null | undefined) {
-  if (url) await del(url).catch((error) => console.error("Foto verwijderen mislukt", error));
+  if (!url) return;
+  await del(folder + url.slice(route.length)).catch((error) => console.error("Foto verwijderen mislukt", error));
 }

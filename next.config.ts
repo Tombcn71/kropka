@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   experimental: { globalNotFound: true, serverActions: { bodySizeLimit: "4mb" } },
-  images: { remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }] },
+  images: { localPatterns: [{ pathname: "/api/foto/*", search: "" }] },
   turbopack: {
     rules: {
       "*.css": {
