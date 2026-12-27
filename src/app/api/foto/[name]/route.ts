@@ -11,7 +11,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/foto
     headers: {
       "content-type": "image/jpeg",
       "x-content-type-options": "nosniff",
-      "cache-control": "public, max-age=3600, s-maxage=3600",
+      "cache-control": "public, max-age=300, s-maxage=300",
     },
   });
 }

@@ -25,7 +25,7 @@ export async function storeImage(file: File) {
 
 export async function readImage(name: string) {
   if (!/^[\w-]+\.jpg$/.test(name)) return null;
-  const result = await get(folder + name, { access: "private" });
+  const result = await get(folder + name, { access: "private", useCache: false });
   return result?.stream ?? null;
 }
 
