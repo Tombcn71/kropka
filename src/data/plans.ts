@@ -30,7 +30,7 @@ export const plans: Plan[] = [
     highlighted: false,
     kind: listing,
     name: { pl: "Ogłoszenie standard", nl: "Standaardadvertentie", en: "Standard listing" },
-    desc: { pl: "Podstawowe ogłoszenie tekstowe", nl: "Eenvoudige tekstadvertentie", en: "Basic text listing" },
+    desc: { pl: "Podstawowe ogłoszenie tekstowe", nl: "Basis tekstadvertentie", en: "Basic text listing" },
   },
   {
     id: "featured",
@@ -57,7 +57,7 @@ export const plans: Plan[] = [
     highlighted: true,
     kind: advertising,
     name: { pl: "Baner boczny", nl: "Zijbanner", en: "Sidebar banner" },
-    desc: { pl: "Reklama w kolumnie bocznej", nl: "Reclame in de zijbalk", en: "Sidebar advertising" },
+    desc: { pl: "Reklama w kolumnie bocznej", nl: "Advertentie in de zijbalk", en: "Sidebar advertising" },
   },
   {
     id: "main-banner",
@@ -66,7 +66,7 @@ export const plans: Plan[] = [
     highlighted: true,
     kind: advertising,
     name: { pl: "Baner główny", nl: "Hoofdbanner", en: "Main banner" },
-    desc: { pl: "Reklama na stronie głównej", nl: "Reclame op de homepage", en: "Homepage advertising" },
+    desc: { pl: "Reklama na stronie głównej", nl: "Advertentie op de homepage", en: "Homepage advertising" },
   },
   {
     id: "business",

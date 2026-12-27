@@ -12,34 +12,36 @@ import { ItemDialog } from "./item-dialog";
 
 export function ItemCard({ item }: { item: Item }) {
   const { lang, t } = useI18n();
-  const meta = [
-    item.category && t.categories[item.category],
-    item.city,
-    item.date && formatDate(item.date, lang),
-  ].filter(Boolean);
+  const meta = [item.city, item.date && formatDate(item.date, lang)].filter(Boolean);
 
   return (
     <article
       className={cn(
-        "relative flex flex-col gap-3 rounded-xl border p-5 transition-colors hover:border-ring",
-        item.highlighted && "border-ring/60",
+        "relative flex min-h-44 flex-col rounded-xl border bg-card p-5 hover:border-navy md:p-6",
+        item.highlighted && "border-navy",
       )}
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="mb-3 flex items-start justify-between gap-2">
         <Icon name={item.icon} />
-        <div className="flex gap-1">
-          {item.highlighted && <Badge>{t.featuredBadge}</Badge>}
+        <div className="flex flex-wrap justify-end gap-1">
+          {item.highlighted && (
+            <Badge variant="outline">
+              <span aria-hidden className="size-1.5 rounded-full bg-brand-orange" />
+              {t.featuredBadge}
+            </Badge>
+          )}
           {item.isNew && <Badge variant="secondary">{t.newBadge}</Badge>}
         </div>
       </div>
-      <div>
-        <h3 className="leading-snug font-medium wrap-anywhere">{localize(item.title, lang)}</h3>
-        <p className="mt-1 text-xs text-muted-foreground wrap-anywhere">{meta.join(" · ")}</p>
-      </div>
-      <p className="line-clamp-3 text-sm text-muted-foreground wrap-anywhere">{localize(item.desc, lang)}</p>
-      <div className="mt-auto flex items-center justify-between gap-3 pt-1">
+      {item.category && <p className="text-[13px] font-bold text-navy">{t.categories[item.category]}</p>}
+      <h3 className="wrap-anywhere">{localize(item.title, lang)}</h3>
+      {meta.length > 0 && (
+        <p className="mt-1 text-[13px] font-medium text-muted-foreground wrap-anywhere">{meta.join(" · ")}</p>
+      )}
+      <p className="mt-2 mb-4 line-clamp-3 text-sm text-muted-foreground wrap-anywhere">{localize(item.desc, lang)}</p>
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <ItemDialog item={item} />
-        {item.price && <span className="text-sm font-medium">{localize(item.price, lang)}</span>}
+        {item.price && <span className="text-sm font-bold text-navy tabular-nums">{localize(item.price, lang)}</span>}
       </div>
     </article>
   );
@@ -48,17 +50,17 @@ export function ItemCard({ item }: { item: Item }) {
 export function EventRow({ event }: { event: EventItem }) {
   const { lang, t } = useI18n();
   return (
-    <li className="relative flex items-center gap-4 py-4">
+    <li className="relative flex items-center gap-4 rounded-xl border bg-card p-5 hover:border-navy">
       <Icon name={event.icon} />
       <div className="min-w-0 flex-1">
-        <h3 className="font-medium">{localize(event.title, lang)}</h3>
-        <p className="mt-0.5 text-sm text-muted-foreground">
+        <h3 className="text-lg">{localize(event.title, lang)}</h3>
+        <p className="mt-0.5 text-[13px] font-medium text-muted-foreground">
           {[formatDate(event.date, lang), event.city, event.category && t.categories[event.category]]
             .filter(Boolean)
             .join(" · ")}
         </p>
       </div>
-      <ItemDialog item={event} />
+      <ItemDialog item={event} compact />
     </li>
   );
 }

@@ -46,15 +46,15 @@ export function EventsCalendar() {
   return (
     <>
       <div className="mb-4 flex items-center justify-between">
-        <h2 aria-live="polite" className="text-xl font-semibold tracking-tight">{formatMonth(month, lang)}</h2>
+        <h2 aria-live="polite">{formatMonth(month, lang)}</h2>
         <div className="flex gap-1">
-          <Button variant="ghost" size="icon" aria-label={t.prevMonth} onClick={() => changeMonth(-1)}><ChevronLeft /></Button>
-          <Button variant="ghost" size="icon" aria-label={t.nextMonth} onClick={() => changeMonth(1)}><ChevronRight /></Button>
+          <Button variant="outline" size="icon" aria-label={t.prevMonth} onClick={() => changeMonth(-1)}><ChevronLeft /></Button>
+          <Button variant="outline" size="icon" aria-label={t.nextMonth} onClick={() => changeMonth(1)}><ChevronRight /></Button>
         </div>
       </div>
-      <div className="mb-12 grid grid-cols-7 gap-1">
+      <div className="mb-12 grid grid-cols-7 gap-1 rounded-xl border p-2 sm:p-4">
         {t.weekdays.map((name) => (
-          <div key={name} className="pb-2 text-center text-xs text-muted-foreground">{name}</div>
+          <div key={name} className="py-2 text-center text-[13px] font-semibold text-muted-foreground">{name}</div>
         ))}
         {Array.from({ length: offset }, (_, i) => <div key={i} />)}
         {days.map((date) => {
@@ -68,24 +68,25 @@ export function EventsCalendar() {
               aria-label={`${formatDate(date, lang)}${count ? `, ${t.eventCount}: ${count}` : ""}`}
               onClick={() => setDay(selected ? undefined : date)}
               className={cn(
-                "flex h-14 flex-col items-center justify-center gap-1 rounded-lg border border-transparent text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
-                count > 0 && "font-medium",
-                date === today && "text-brand",
-                selected && "border-ring bg-accent hover:bg-accent",
+                "flex h-14 flex-col items-center justify-center gap-1 rounded-lg border border-transparent text-sm hover:bg-muted",
+                count > 0 && "bg-muted font-bold",
+                date === today && "border-input",
+                selected && "bg-navy text-white hover:bg-navy",
               )}
             >
               {Number(date.slice(8))}
-              <span aria-hidden className={cn("size-1.5 rounded-full", count > 0 && "bg-brand")} />
+              <span aria-hidden className={cn("size-1.5 rounded-full", count > 0 && "bg-brand-orange")} />
             </button>
           );
         })}
       </div>
       <SectionHeading
         title={day ? formatDate(day, lang) : t.monthEvents}
+        sub={t.clickEvent}
         action={day && <Button variant="outline" size="sm" onClick={() => setDay(undefined)}>{t.wholeMonth}</Button>}
       />
       {shown.length > 0 ? (
-        <ul className="divide-y border-y">{shown.map((event) => <EventRow key={event.id} event={event} />)}</ul>
+        <ul className="grid gap-3">{shown.map((event) => <EventRow key={event.id} event={event} />)}</ul>
       ) : (
         <Empty>{t.noEvents}</Empty>
       )}

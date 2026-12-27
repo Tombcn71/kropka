@@ -12,7 +12,7 @@ import { Empty } from "./layout-parts";
 export function LatestAds() {
   const ownAds = useOwnAds();
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-3 sm:grid-cols-2">
       {[...toItems(ownAds), ...ads].slice(0, 4).map((item) => <ItemCard key={item.id} item={item} />)}
     </div>
   );
@@ -28,7 +28,7 @@ export function UpcomingEvents() {
   const upcoming = useUpcomingEvents().slice(0, 3);
   if (upcoming.length === 0) return <Empty>{t.noEvents}</Empty>;
   return (
-    <ul className="divide-y border-y">
+    <ul className="grid gap-3">
       {upcoming.map((event) => <EventRow key={event.id} event={event} />)}
     </ul>
   );

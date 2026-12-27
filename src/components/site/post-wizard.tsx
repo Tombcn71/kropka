@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleAlert } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
@@ -18,7 +19,7 @@ import { emptyDraft, updateDraft, useDraft, type DraftForm } from "@/lib/draft-s
 import { cn } from "@/lib/utils";
 import { isEmail, isWebUrl } from "@/lib/validate";
 
-import { ButtonLink } from "./layout-parts";
+import { Arrow, ButtonLink } from "./layout-parts";
 import { OptionSelect } from "./option-select";
 
 const formCategories: CategoryId[] = ["jobs", "property", "sale", "services", "business", "education", "events"];
@@ -32,7 +33,12 @@ function Field({ id, label, error, className, children }: {
     <div className={cn("space-y-2", className)}>
       <Label htmlFor={id}>{label}</Label>
       {children}
-      {error && <p id={`${id}-error`} className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <p id={`${id}-error`} className="flex items-center gap-1.5 text-sm font-semibold text-destructive">
+          <CircleAlert aria-hidden className="size-4 shrink-0" />
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -106,8 +112,8 @@ export function PostWizard() {
 
   if (published) {
     return (
-      <div role="status" className="max-w-xl space-y-4">
-        <h2 className="text-xl font-semibold">{t.doneTitle}</h2>
+      <div role="status" className="max-w-xl space-y-4 rounded-xl bg-muted p-6">
+        <h2>{t.doneTitle}</h2>
         <p className="text-muted-foreground">{t.doneText}</p>
         <div className="flex flex-wrap gap-2">
           <ButtonLink href={`/${lang}/ogloszenia`}>{t.viewAds}</ButtonLink>
@@ -118,23 +124,25 @@ export function PostWizard() {
   }
 
   return (
-    <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_17rem]">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <div className="min-w-0">
-        <ol className="mb-8 grid grid-cols-3 gap-3 text-sm">
+        <ol className="mb-6 grid grid-cols-3 gap-1.5 text-[13px] font-semibold">
           {[t.step1, t.step2, t.step3].map((name, i) => (
             <li
               key={name}
               aria-current={step === i + 1 ? "step" : undefined}
               className={cn(
-                "border-t-2 pt-3 text-muted-foreground",
-                step >= i + 1 && "border-ring",
-                step === i + 1 && "font-medium text-foreground",
+                "border-t-6 pt-3 text-muted-foreground",
+                step >= i + 1 && "border-navy",
+                step === i + 1 && "text-foreground",
               )}
             >
               {i + 1}. {name}
             </li>
           ))}
         </ol>
+
+        <h2 className="mb-5">{[t.step1Title, t.step2Title, t.step3Title][step - 1]}</h2>
 
         {step === 1 && (
           <>
@@ -143,7 +151,7 @@ export function PostWizard() {
               {plans.map((option) => (
                 <label
                   key={option.id}
-                  className="flex cursor-pointer gap-3 rounded-xl border p-5 hover:border-ring has-checked:border-ring has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+                  className="flex cursor-pointer gap-3 rounded-xl border p-5 hover:border-navy has-checked:border-navy"
                 >
                   <input
                     type="radio"
@@ -151,24 +159,24 @@ export function PostWizard() {
                     value={option.id}
                     checked={option.id === planId}
                     onChange={() => updateDraft({ plan: option.id })}
-                    className="mt-1 size-4 shrink-0 accent-brand outline-none"
+                    className="mt-1 size-4 shrink-0 accent-navy"
                   />
                   <span className="space-y-1">
-                    <span className="block font-medium">{localize(option.name, lang)}</span>
+                    <span className="block font-bold">{localize(option.name, lang)}</span>
                     <span className="block text-sm text-muted-foreground">{localize(option.desc, lang)}</span>
-                    <span className="block text-sm">
+                    <span className="block text-sm font-semibold text-navy tabular-nums">
                       {option.price ? formatPrice(option.price, lang) : t.free} · {option.days} {t.days}
                     </span>
                   </span>
                 </label>
               ))}
             </fieldset>
-            <Button className="mt-8" onClick={() => goTo(2)}>{t.next}</Button>
+            <Button className="mt-8" onClick={() => goTo(2)}>{t.next}<Arrow /></Button>
           </>
         )}
 
         {step === 2 && (
-          <form onSubmit={checkForm} noValidate className="grid gap-5 sm:grid-cols-2">
+          <form onSubmit={checkForm} noValidate className="grid gap-5 rounded-xl border p-5 sm:grid-cols-2 md:p-6">
             {input("title", `${t.fieldTitle} *`, { maxLength: 120 })}
             {input("city", `${t.city} *`, { maxLength: 80 })}
             <Field id="category" label={t.category}>
@@ -195,19 +203,19 @@ export function PostWizard() {
               />
             </Field>
             <Field id="file" label={t.fieldFile} className="sm:col-span-2">
-              <Input id="file" type="file" accept="image/*" aria-describedby="file-note" className="py-1.5" />
+              <Input id="file" type="file" accept="image/*" aria-describedby="file-note" className="py-2" onChange={() => toast(t.fileDemo)} />
               <p id="file-note" className="text-sm text-muted-foreground">{t.fileNote}</p>
             </Field>
             <div className="flex gap-2 sm:col-span-2">
               <Button type="button" variant="outline" onClick={() => goTo(1)}>{t.back}</Button>
-              <Button type="submit">{t.next}</Button>
+              <Button type="submit">{t.next}<Arrow /></Button>
             </div>
           </form>
         )}
 
         {step === 3 && (
           <>
-            <dl className="divide-y border-y text-sm">
+            <dl className="divide-y rounded-xl border px-5">
               {[
                 [t.plan, localize(plan.name, lang)],
                 [t.fieldTitle, form.title],
@@ -220,7 +228,7 @@ export function PostWizard() {
               ].map(([label, value]) => (
                 <div key={label} className="flex justify-between gap-6 py-3">
                   <dt className="text-muted-foreground">{label}</dt>
-                  <dd className="text-right font-medium wrap-anywhere">{value}</dd>
+                  <dd className="text-right font-bold wrap-anywhere">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -237,12 +245,12 @@ export function PostWizard() {
         )}
       </div>
 
-      <aside className="h-fit rounded-xl border p-5">
-        <h2 className="text-sm text-muted-foreground">{t.order}</h2>
-        <p className="mt-3 font-medium">{localize(plan.name, lang)}</p>
-        <p className="mt-1 text-2xl font-semibold">{total}</p>
+      <aside className="h-fit rounded-xl bg-muted p-6">
+        <h2 className="text-lg">{t.order}</h2>
+        <p className="mt-3 font-semibold">{localize(plan.name, lang)}</p>
+        <p className="mt-1 text-[32px] leading-tight font-extrabold tracking-tight text-navy tabular-nums">{total}</p>
         <p className="mt-1 text-sm text-muted-foreground">{t.period}: {plan.days} {t.days}</p>
-        <p className="mt-4 text-xs text-muted-foreground">{t.orderNote}</p>
+        <p className="mt-4 text-[13px] text-muted-foreground">{t.orderNote}</p>
       </aside>
     </div>
   );

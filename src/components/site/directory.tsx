@@ -46,7 +46,7 @@ export function Directory({ items, withOwnAds = false }: { items: Item[]; withOw
     <>
       <div className="flex flex-wrap gap-2">
         <div className="relative min-w-56 flex-1">
-          <Search aria-hidden className="absolute top-3 left-3 size-4 text-muted-foreground" />
+          <Search aria-hidden className="absolute top-3.5 left-3 size-4 text-muted-foreground" />
           <Input
             type="search"
             value={search}
@@ -83,7 +83,7 @@ export function Directory({ items, withOwnAds = false }: { items: Item[]; withOw
       </div>
       <p role="status" className="my-4 text-sm text-muted-foreground">{t.found}: {results.length}</p>
       {results.length > 0 ? (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           {results.map((item) => <ItemCard key={item.id} item={item} />)}
         </div>
       ) : (

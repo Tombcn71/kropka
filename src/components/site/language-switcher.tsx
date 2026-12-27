@@ -11,12 +11,12 @@ function rememberLanguage(lang: Lang) {
   document.cookie = `${languageCookie}=${lang}; path=/; max-age=31536000; samesite=lax`;
 }
 
-export function LanguageSwitcher() {
+export function LanguageSwitcher({ className }: { className?: string }) {
   const { lang, t } = useI18n();
   const path = usePathname().split("/").slice(2).join("/");
 
   return (
-    <nav aria-label={t.language} className="flex gap-1">
+    <div role="group" aria-label={t.language} className={cn("inline-flex w-fit rounded-full border p-0.5 text-xs font-bold", className)}>
       {languages.map((code) => (
         <Link
           key={code}
@@ -27,13 +27,13 @@ export function LanguageSwitcher() {
           aria-current={code === lang ? "true" : undefined}
           onClick={() => rememberLanguage(code)}
           className={cn(
-            "rounded px-1.5 py-1 uppercase hover:text-foreground",
-            code === lang && "font-semibold text-brand hover:text-brand",
+            "rounded-full px-2.5 py-2 uppercase",
+            code === lang ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
           )}
         >
           {code}
         </Link>
       ))}
-    </nav>
+    </div>
   );
 }

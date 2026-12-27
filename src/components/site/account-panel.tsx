@@ -21,7 +21,7 @@ function RemoveButton({ id, title }: { id: string; title: string }) {
         {t.remove}
       </DialogTrigger>
       <DialogContent showCloseButton={false} className="p-6">
-        <DialogTitle>{t.removeTitle}</DialogTitle>
+        <DialogTitle className="text-[22px] font-bold">{t.removeTitle}</DialogTitle>
         <DialogDescription className="wrap-anywhere">{title}. {t.removeText}</DialogDescription>
         <div className="flex gap-2">
           <DialogClose render={<Button variant="outline" />}>{t.cancel}</DialogClose>
@@ -44,11 +44,11 @@ export function AccountPanel() {
 
   return (
     <>
-      <dl className="mb-12 grid divide-y rounded-xl border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <dl className="mb-12 grid gap-3 sm:grid-cols-3">
         {stats.map(([label, value]) => (
-          <div key={label} className="p-5">
+          <div key={label} className="rounded-xl bg-muted p-6">
             <dt className="text-sm text-muted-foreground">{label}</dt>
-            <dd className="mt-1 text-2xl font-semibold">{value}</dd>
+            <dd className="mt-1 text-[32px] leading-tight font-extrabold tracking-tight text-navy tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
@@ -58,12 +58,12 @@ export function AccountPanel() {
         action={<ButtonLink href={`/${lang}/dodaj`}>{t.newPublication}</ButtonLink>}
       />
       {ads.length > 0 ? (
-        <ul className="divide-y border-y">
+        <ul className="grid gap-3">
           {ads.map((ad) => (
-            <li key={ad.id} className="flex items-center justify-between gap-4 py-4">
+            <li key={ad.id} className="flex items-center justify-between gap-4 rounded-xl border p-5">
               <div className="min-w-0">
-                <h3 className="font-medium wrap-anywhere">{ad.title}</h3>
-                <p className="mt-0.5 text-sm text-muted-foreground wrap-anywhere">
+                <h3 className="text-lg wrap-anywhere">{ad.title}</h3>
+                <p className="mt-0.5 text-[13px] font-medium text-muted-foreground wrap-anywhere">
                   {[ad.city, t.categories[ad.category], localize(getPlan(ad.plan).name, lang)].join(" · ")}
                 </p>
               </div>

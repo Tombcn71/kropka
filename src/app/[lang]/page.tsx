@@ -1,61 +1,69 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
+import { HeroIllustration } from "@/components/site/hero-illustration";
 import { LatestAds, NextEventMonth, UpcomingEvents } from "@/components/site/home-lists";
 import { Icon } from "@/components/site/icon";
 import { ItemCard } from "@/components/site/item-card";
-import { ButtonLink, container, SectionHeading, WithSidebar } from "@/components/site/layout-parts";
+import { Accent, Arrow, ButtonLink, container, Eyebrow, SectionHeading, WithSidebar } from "@/components/site/layout-parts";
 import { Banner, Sidebar } from "@/components/site/promo";
 import { articles } from "@/data/content";
 import { getI18n } from "@/i18n/server";
 import { cn } from "@/lib/utils";
 
 const sections = [
-  ["megaphone", "navAds", "ogloszenia"],
-  ["building", "navFirms", "firmy"],
-  ["handshake", "navOrgs", "organizacje"],
-  ["school", "navSchools", "szkoly"],
-  ["newspaper", "blogTitle", "blog"],
-  ["calendar", "eventsTitle", "wydarzenia"],
+  ["megaphone", "navAds", "adsSub", "ogloszenia"],
+  ["building", "navFirms", "firmsSub", "firmy"],
+  ["handshake", "navOrgs", "orgsSub", "organizacje"],
+  ["school", "tileSchools", "schoolsSub", "szkoly"],
+  ["newspaper", "blogTitle", "blogSub", "blog"],
+  ["calendar", "tileEvents", "eventsSub", "wydarzenia"],
 ] as const;
 
 export default async function HomePage() {
   const { lang, t } = await getI18n();
 
   return (
-    <div className={cn(container, "space-y-16")}>
-      <section className="grid items-end gap-10 pt-4 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-12">
+    <>
+      <section className={cn(container, "grid items-center gap-8 py-10 lg:grid-cols-[1.15fr_.85fr] lg:gap-14 lg:pt-20 lg:pb-14")}>
         <div>
-          <p className="text-sm font-medium text-brand">{t.heroPill}</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-            {t.heroTitle1}<br />{t.heroTitle2}
+          <Eyebrow>{t.heroPill}</Eyebrow>
+          <h1 className="mt-5 mb-5">
+            {t.heroTitle1}<br />{t.heroTitle2.replace(/\.$/, "")}<Accent />
           </h1>
-          <p className="mt-5 max-w-xl text-lg text-muted-foreground">{t.heroText}</p>
-          <div className="mt-8 flex flex-wrap gap-2">
-            <ButtonLink href={`/${lang}/ogloszenia`} size="lg">{t.browseAds}</ButtonLink>
-            <ButtonLink href={`/${lang}/dodaj`} size="lg" variant="outline">{t.placeAd}</ButtonLink>
+          <p className="max-w-xl text-[17px] text-muted-foreground">{t.heroText}</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <ButtonLink href={`/${lang}/ogloszenia`}>{t.browseAds}<Arrow /></ButtonLink>
+            <ButtonLink href={`/${lang}/dodaj`} variant="outline">{t.placeAd}</ButtonLink>
           </div>
         </div>
-        <div className="rounded-xl border p-5">
-          <p className="text-sm text-muted-foreground">{t.upcoming}</p>
-          <p className="mt-1 text-xl font-semibold"><NextEventMonth /></p>
-          <p className="mt-2 text-sm text-muted-foreground">{t.heroEvents}</p>
-          <ButtonLink href={`/${lang}/wydarzenia`} variant="outline" className="mt-4 w-full">{t.openCalendar}</ButtonLink>
+        <div className="flex flex-col items-center gap-2 rounded-2xl bg-muted p-4 sm:p-6">
+          <HeroIllustration />
+          <Link
+            href={`/${lang}/wydarzenia`}
+            className="flex w-full flex-wrap items-center gap-3 rounded-xl border bg-background sm:flex-nowrap px-4 py-3 text-sm hover:border-navy"
+          >
+            <Icon name="calendar" className="size-6 shrink-0 text-navy" />
+            <span className="min-w-0 flex-1 leading-snug">
+              <span className="block text-[13px] font-medium text-muted-foreground">{t.upcoming}</span>
+              <span className="block font-bold"><NextEventMonth /></span>
+              <span className="block text-[13px] text-muted-foreground">{t.heroEvents}</span>
+            </span>
+            <span className="shrink-0 font-semibold max-sm:w-full">{t.openCalendar}<Arrow /></span>
+          </Link>
         </div>
       </section>
 
-      <section>
+      <section className={cn(container, "py-12")}>
         <SectionHeading title={t.explore} sub={t.exploreSub} />
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {sections.map(([icon, label, path]) => (
-            <Link
-              key={path}
-              href={`/${lang}/${path}`}
-              className="flex items-center gap-3 rounded-xl border p-5 font-medium transition-colors outline-none hover:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
+          {sections.map(([icon, label, sub, path]) => (
+            <Link key={path} href={`/${lang}/${path}`} className="relative flex flex-col rounded-xl border bg-card p-6 hover:border-navy">
+              <ArrowUpRight aria-hidden className="absolute top-5 right-5 size-5 text-brand-orange" />
               <Icon name={icon} />
-              {t[label]}
-              <ArrowRight aria-hidden className="ml-auto size-4 text-muted-foreground" />
+              <h3 className="mt-3">{t[label]}</h3>
+              <p className="mt-1 mb-4 text-sm text-muted-foreground">{t[sub]}</p>
+              <span className="mt-auto text-sm font-bold">{t.goToSection}<Arrow /></span>
             </Link>
           ))}
         </div>
@@ -63,32 +71,35 @@ export default async function HomePage() {
 
       <Banner />
 
-      <WithSidebar sidebar={<Sidebar />}>
-        <div className="space-y-14">
-          <section>
-            <SectionHeading
-              title={t.latestArticles}
-              sub={t.latestArticlesSub}
-              action={<ButtonLink href={`/${lang}/blog`} variant="outline" size="sm">{t.allArticles}</ButtonLink>}
-            />
-            <div className="grid gap-4 sm:grid-cols-2">
-              {articles.slice(0, 4).map((article) => <ItemCard key={article.id} item={article} />)}
-            </div>
-          </section>
-          <section>
-            <SectionHeading
-              title={t.latestAds}
-              sub={t.latestAdsSub}
-              action={<ButtonLink href={`/${lang}/ogloszenia`} variant="outline" size="sm">{t.allAds}</ButtonLink>}
-            />
-            <LatestAds />
-          </section>
-          <section>
-            <SectionHeading title={t.upcoming} sub={t.upcomingSub} />
-            <UpcomingEvents />
-          </section>
+      <section className={cn(container, "py-12")}>
+        <SectionHeading
+          title={t.latestArticles}
+          sub={t.latestArticlesSub}
+          action={<ButtonLink href={`/${lang}/blog`} variant="outline">{t.allArticles}<Arrow /></ButtonLink>}
+        />
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {articles.slice(0, 4).map((article) => <ItemCard key={article.id} item={article} />)}
         </div>
-      </WithSidebar>
-    </div>
+      </section>
+
+      <div className={cn(container, "py-4")}>
+        <WithSidebar sidebar={<Sidebar />}>
+          <div className="space-y-14">
+            <section>
+              <SectionHeading
+                title={t.latestAds}
+                sub={t.latestAdsSub}
+                action={<ButtonLink href={`/${lang}/ogloszenia`} variant="outline">{t.allAds}<Arrow /></ButtonLink>}
+              />
+              <LatestAds />
+            </section>
+            <section>
+              <SectionHeading title={t.upcoming} sub={t.upcomingSub} />
+              <UpcomingEvents />
+            </section>
+          </div>
+        </WithSidebar>
+      </div>
+    </>
   );
 }
