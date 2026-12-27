@@ -1,0 +1,15 @@
+import { AccountPanel } from "@/components/site/account-panel";
+import { container, PageHeading } from "@/components/site/layout-parts";
+import { getI18n, pageMetadata } from "@/i18n/server";
+
+export const generateMetadata = () => pageMetadata("accountTitle", "accountSub");
+
+export default async function AccountPage() {
+  const { t } = await getI18n();
+  return (
+    <div className={container}>
+      <PageHeading title={t.accountTitle} sub={t.accountSub} />
+      <AccountPanel />
+    </div>
+  );
+}

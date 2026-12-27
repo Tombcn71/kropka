@@ -1,0 +1,79 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import {
+  Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog";
+import { getPlan } from "@/data/plans";
+import { useI18n } from "@/i18n/client";
+import { localize } from "@/i18n/config";
+import { formatPrice } from "@/i18n/format";
+import { expiresAt, removeAd, useOwnAds } from "@/lib/ads-store";
+import { useToday } from "@/lib/use-today";
+
+import { ButtonLink, Empty, SectionHeading } from "./layout-parts";
+
+function RemoveButton({ id, title }: { id: string; title: string }) {
+  const { t } = useI18n();
+  return (
+    <Dialog>
+      <DialogTrigger render={<Button variant="outline" size="sm" aria-label={`${t.remove}: ${title}`} />}>
+        {t.remove}
+      </DialogTrigger>
+      <DialogContent showCloseButton={false} className="p-6">
+        <DialogTitle>{t.removeTitle}</DialogTitle>
+        <DialogDescription className="wrap-anywhere">{title}. {t.removeText}</DialogDescription>
+        <div className="flex gap-2">
+          <DialogClose render={<Button variant="outline" />}>{t.cancel}</DialogClose>
+          <Button variant="destructive" onClick={() => removeAd(id)}>{t.remove}</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function AccountPanel() {
+  const { lang, t } = useI18n();
+  const ads = useOwnAds();
+  const today = useToday();
+  const stats = [
+    [t.myPublications, ads.length],
+    [t.activeCampaigns, ads.filter((ad) => expiresAt(ad) >= today).length],
+    [t.demoSpend, formatPrice(0, lang)],
+  ];
+
+  return (
+    <>
+      <dl className="mb-12 grid divide-y rounded-xl border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        {stats.map(([label, value]) => (
+          <div key={label} className="p-5">
+            <dt className="text-sm text-muted-foreground">{label}</dt>
+            <dd className="mt-1 text-2xl font-semibold">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <SectionHeading
+        title={t.myAds}
+        sub={t.browserOnly}
+        action={<ButtonLink href={`/${lang}/dodaj`}>{t.newPublication}</ButtonLink>}
+      />
+      {ads.length > 0 ? (
+        <ul className="divide-y border-y">
+          {ads.map((ad) => (
+            <li key={ad.id} className="flex items-center justify-between gap-4 py-4">
+              <div className="min-w-0">
+                <h3 className="font-medium wrap-anywhere">{ad.title}</h3>
+                <p className="mt-0.5 text-sm text-muted-foreground wrap-anywhere">
+                  {[ad.city, t.categories[ad.category], localize(getPlan(ad.plan).name, lang)].join(" · ")}
+                </p>
+              </div>
+              <RemoveButton id={ad.id} title={ad.title} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <Empty>{t.noPublications}</Empty>
+      )}
+    </>
+  );
+}
