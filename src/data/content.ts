@@ -16,6 +16,10 @@ export type Item = {
   name?: string;
   url?: string;
   isNew?: boolean;
+  /** Wacht nog op controle; alleen zichtbaar voor de plaatser. */
+  isPending?: boolean;
+  /** Door een bezoeker geplaatst, dus geen voorbeeldinhoud. */
+  isUserAd?: boolean;
   highlighted?: boolean;
 };
 

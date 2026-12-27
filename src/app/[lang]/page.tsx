@@ -1,8 +1,10 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
 
+import { LatestAds, LatestAdsFallback } from "@/components/site/ads-lists";
 import { HeroIllustration } from "@/components/site/hero-illustration";
-import { LatestAds, NextEventMonth, UpcomingEvents } from "@/components/site/home-lists";
+import { NextEventMonth, UpcomingEvents } from "@/components/site/home-lists";
 import { Icon } from "@/components/site/icon";
 import { ItemCard } from "@/components/site/item-card";
 import { Accent, Arrow, ButtonLink, container, Eyebrow, SectionHeading, WithSidebar } from "@/components/site/layout-parts";
@@ -91,7 +93,9 @@ export default async function HomePage() {
                 sub={t.latestAdsSub}
                 action={<ButtonLink href={`/${lang}/ogloszenia`} variant="outline">{t.allAds}<Arrow /></ButtonLink>}
               />
-              <LatestAds />
+              <Suspense fallback={<LatestAdsFallback />}>
+                <LatestAds />
+              </Suspense>
             </section>
             <section>
               <SectionHeading title={t.upcoming} sub={t.upcomingSub} />

@@ -1,4 +1,6 @@
-import { AccountPanel } from "@/components/site/account-panel";
+import { Suspense } from "react";
+
+import { OwnAds } from "@/components/site/ads-lists";
 import { container, PageHeading } from "@/components/site/layout-parts";
 import { getI18n, pageMetadata } from "@/i18n/server";
 
@@ -9,7 +11,9 @@ export default async function AccountPage() {
   return (
     <div className={container}>
       <PageHeading title={t.accountTitle} sub={t.accountSub} />
-      <AccountPanel />
+      <Suspense fallback={<p className="text-muted-foreground">{t.loading}</p>}>
+        <OwnAds />
+      </Suspense>
     </div>
   );
 }

@@ -131,9 +131,9 @@ export const topics: Record<TopicId, Topic> = {
   post: {
     question: text("Jak dodać ogłoszenie?", "Hoe plaats ik een advertentie?", "How do I post an ad?"),
     answer: text(
-      "W trzech krokach: wybierz pakiet, wprowadź treść i sprawdź podsumowanie. W wersji demo ogłoszenie zapisuje się tylko w Twojej przeglądarce.",
-      "In drie stappen: kies een pakket, voer de inhoud in en controleer het overzicht. In de demo wordt je advertentie alleen in je eigen browser opgeslagen.",
-      "In three steps: choose a package, enter your content and check the summary. In the demo your ad is only saved in your own browser.",
+      "W trzech krokach: wybierz pakiet, wprowadź treść i sprawdź podsumowanie. Sprawdzimy je, zanim pojawi się na stronie.",
+      "In drie stappen: kies een pakket, voer de inhoud in en controleer het overzicht. We controleren je advertentie voordat die online komt.",
+      "In three steps: choose a package, enter your content and check the summary. We review your ad before it goes online.",
     ),
     link: pages.post, next: ["prices", "free", "manage"],
     keywords: ["ogloszen", "dodac", "adverten", "plaats", "post", "advert", "classified"],

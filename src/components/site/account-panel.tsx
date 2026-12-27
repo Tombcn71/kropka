@@ -1,5 +1,10 @@
 "use client";
 
+import { useTransition } from "react";
+import { toast } from "sonner";
+
+import { deleteAd } from "@/app/actions";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger,
@@ -8,13 +13,20 @@ import { getPlan } from "@/data/plans";
 import { useI18n } from "@/i18n/client";
 import { localize } from "@/i18n/config";
 import { formatPrice } from "@/i18n/format";
-import { expiresAt, removeAd, useOwnAds } from "@/lib/ads-store";
-import { useToday } from "@/lib/use-today";
+import type { OwnAd } from "@/lib/ads";
 
 import { ButtonLink, Empty, SectionHeading } from "./layout-parts";
 
 function RemoveButton({ id, title }: { id: string; title: string }) {
   const { t } = useI18n();
+  const [pending, startTransition] = useTransition();
+
+  const remove = () =>
+    startTransition(async () => {
+      const result = await deleteAd(id).catch(() => ({ ok: false }));
+      if (!result.ok) toast.error(t.actionError);
+    });
+
   return (
     <Dialog>
       <DialogTrigger render={<Button variant="outline" size="sm" aria-label={`${t.remove}: ${title}`} />}>
@@ -25,20 +37,19 @@ function RemoveButton({ id, title }: { id: string; title: string }) {
         <DialogDescription className="wrap-anywhere">{title}. {t.removeText}</DialogDescription>
         <div className="flex gap-2">
           <DialogClose render={<Button variant="outline" />}>{t.cancel}</DialogClose>
-          <Button variant="destructive" onClick={() => removeAd(id)}>{t.remove}</Button>
+          <Button variant="destructive" disabled={pending} onClick={remove}>{t.remove}</Button>
         </div>
       </DialogContent>
     </Dialog>
   );
 }
 
-export function AccountPanel() {
+export function AccountPanel({ ads }: { ads: OwnAd[] }) {
   const { lang, t } = useI18n();
-  const ads = useOwnAds();
-  const today = useToday();
+  const statusLabels = { pending: t.statusPending, approved: t.statusApproved, rejected: t.statusRejected };
   const stats = [
     [t.myPublications, ads.length],
-    [t.activeCampaigns, ads.filter((ad) => expiresAt(ad) >= today).length],
+    [t.activeCampaigns, ads.filter((ad) => ad.isActive).length],
     [t.demoSpend, formatPrice(0, lang)],
   ];
 
@@ -62,6 +73,7 @@ export function AccountPanel() {
           {ads.map((ad) => (
             <li key={ad.id} className="flex items-center justify-between gap-4 rounded-xl border p-5">
               <div className="min-w-0">
+                <Badge variant="secondary" className="mb-1">{statusLabels[ad.status]}</Badge>
                 <h3 className="text-lg wrap-anywhere">{ad.title}</h3>
                 <p className="mt-0.5 text-[13px] font-medium text-muted-foreground wrap-anywhere">
                   {[ad.city, t.categories[ad.category], localize(getPlan(ad.plan).name, lang)].join(" · ")}

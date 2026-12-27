@@ -1,6 +1,9 @@
+import { Suspense } from "react";
+
 import type { Item } from "@/data/content";
 import { getI18n } from "@/i18n/server";
 
+import { AdsDirectory } from "./ads-lists";
 import { Directory } from "./directory";
 import { ButtonLink, container, PageHeading, WithSidebar } from "./layout-parts";
 import { Sidebar } from "./promo";
@@ -19,7 +22,13 @@ export async function DirectoryPage({ section, items }: { section: Section; item
     <div className={container}>
       <PageHeading title={t[`${section}Title`]} sub={t[`${section}Sub`]} action={action} />
       <WithSidebar sidebar={<Sidebar />}>
-        <Directory items={items} withOwnAds={section === "ads"} />
+        {section === "ads" ? (
+          <Suspense fallback={<Directory items={items} />}>
+            <AdsDirectory />
+          </Suspense>
+        ) : (
+          <Directory items={items} />
+        )}
       </WithSidebar>
     </div>
   );

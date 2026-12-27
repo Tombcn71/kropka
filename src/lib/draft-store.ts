@@ -1,17 +1,7 @@
 import type { PlanId } from "@/data/plans";
-import type { CategoryId } from "@/i18n/pl";
 
+import type { DraftForm } from "./ad-form";
 import { createBrowserStore } from "./browser-store";
-
-export type DraftForm = {
-  title: string;
-  category: CategoryId;
-  city: string;
-  name: string;
-  email: string;
-  url: string;
-  desc: string;
-};
 
 export type Draft = { step: 1 | 2 | 3; plan: PlanId; form: DraftForm };
 

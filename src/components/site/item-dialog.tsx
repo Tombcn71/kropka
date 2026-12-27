@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight } from "lucide-react";
-import { toast } from "sonner";
+import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,14 +14,24 @@ import { localize } from "@/i18n/config";
 import { formatDate } from "@/i18n/format";
 import { isWebUrl } from "@/lib/validate";
 
+import { ContactForm } from "./contact-form";
+
 /** Knop die de hele omliggende kaart (`relative`) klikbaar maakt en de details opent. */
 export function ItemDialog({ item, compact = false }: { item: Item; compact?: boolean }) {
   const { lang, t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [writing, setWriting] = useState(false);
   const title = localize(item.title, lang);
   const meta = [item.name, item.city, item.date && formatDate(item.date, lang)].filter(Boolean);
 
   return (
-    <Dialog>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (next) setWriting(false);
+      }}
+    >
       <DialogTrigger
         aria-label={`${t.details}: ${title}`}
         className="inline-flex items-center gap-1 rounded text-sm font-bold after:absolute after:inset-0 after:rounded-xl"
@@ -42,11 +52,15 @@ export function ItemDialog({ item, compact = false }: { item: Item; compact?: bo
             {t.website}
           </a>
         )}
-        <div className="mt-2 flex flex-wrap gap-2">
-          <DialogClose render={<Button />} onClick={() => toast(t.contactDemo)}>{t.contact}</DialogClose>
-          <DialogClose render={<Button variant="outline" />}>{t.close}</DialogClose>
-        </div>
-        <p className="text-[13px] text-muted-foreground">{t.sampleNote}</p>
+        {writing ? (
+          <ContactForm item={item} onSent={() => setOpen(false)} onCancel={() => setWriting(false)} />
+        ) : (
+          <div className="mt-2 flex flex-wrap gap-2">
+            {!item.isPending && <Button onClick={() => setWriting(true)}>{t.contact}</Button>}
+            <DialogClose render={<Button variant="outline" />}>{t.close}</DialogClose>
+          </div>
+        )}
+        {!item.isUserAd && <p className="text-[13px] text-muted-foreground">{t.sampleNote}</p>}
       </DialogContent>
     </Dialog>
   );

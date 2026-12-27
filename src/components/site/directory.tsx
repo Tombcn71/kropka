@@ -8,26 +8,23 @@ import type { Item } from "@/data/content";
 import { useI18n } from "@/i18n/client";
 import { localize } from "@/i18n/config";
 import type { CategoryId } from "@/i18n/pl";
-import { toItems, useOwnAds } from "@/lib/ads-store";
 
 import { ItemCard } from "./item-card";
 import { Empty } from "./layout-parts";
 import { OptionSelect } from "./option-select";
 
-/** Zoekbare lijst. Met `withOwnAds` staan de eigen advertenties van de bezoeker bovenaan. */
-export function Directory({ items, withOwnAds = false }: { items: Item[]; withOwnAds?: boolean }) {
+/** Zoekbare lijst. */
+export function Directory({ items }: { items: Item[] }) {
   const { lang, t } = useI18n();
-  const ownAds = useOwnAds();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<CategoryId | "all">("all");
   const [city, setCity] = useState("all");
 
-  const all = withOwnAds ? [...toItems(ownAds), ...items] : items;
-  const categories = [...new Set(all.flatMap((item) => item.category ?? []))];
-  const cities = [...new Set(all.flatMap((item) => item.city ?? []))].sort();
+  const categories = [...new Set(items.flatMap((item) => item.category ?? []))];
+  const cities = [...new Set(items.flatMap((item) => item.city ?? []))].sort();
   const query = search.trim().toLowerCase();
 
-  const results = all.filter((item) => {
+  const results = items.filter((item) => {
     const haystack = [
       localize(item.title, lang),
       localize(item.desc, lang),

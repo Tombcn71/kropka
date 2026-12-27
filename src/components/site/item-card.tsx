@@ -30,7 +30,11 @@ export function ItemCard({ item }: { item: Item }) {
               {t.featuredBadge}
             </Badge>
           )}
-          {item.isNew && <Badge variant="secondary">{t.newBadge}</Badge>}
+          {item.isPending ? (
+            <Badge variant="secondary">{t.statusPending}</Badge>
+          ) : (
+            item.isNew && <Badge variant="secondary">{t.newBadge}</Badge>
+          )}
         </div>
       </div>
       {item.category && <p className="text-[13px] font-bold text-navy">{t.categories[item.category]}</p>}

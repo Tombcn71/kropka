@@ -1,22 +1,12 @@
 "use client";
 
-import { ads, events } from "@/data/content";
+import { events } from "@/data/content";
 import { useI18n } from "@/i18n/client";
 import { formatMonth } from "@/i18n/format";
-import { toItems, useOwnAds } from "@/lib/ads-store";
 import { useToday } from "@/lib/use-today";
 
-import { EventRow, ItemCard } from "./item-card";
+import { EventRow } from "./item-card";
 import { Empty } from "./layout-parts";
-
-export function LatestAds() {
-  const ownAds = useOwnAds();
-  return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      {[...toItems(ownAds), ...ads].slice(0, 4).map((item) => <ItemCard key={item.id} item={item} />)}
-    </div>
-  );
-}
 
 function useUpcomingEvents() {
   const today = useToday();

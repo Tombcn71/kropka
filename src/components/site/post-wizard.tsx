@@ -1,9 +1,10 @@
 "use client";
 
 import { CircleAlert } from "lucide-react";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
+import { createAd } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -13,16 +14,13 @@ import { getPlan, plans } from "@/data/plans";
 import { useI18n } from "@/i18n/client";
 import { localize } from "@/i18n/config";
 import { formatPrice } from "@/i18n/format";
-import type { CategoryId } from "@/i18n/pl";
-import { addAd } from "@/lib/ads-store";
-import { emptyDraft, updateDraft, useDraft, type DraftForm } from "@/lib/draft-store";
+import { formCategories, type DraftForm } from "@/lib/ad-form";
+import { emptyDraft, updateDraft, useDraft } from "@/lib/draft-store";
 import { cn } from "@/lib/utils";
-import { isEmail, isWebUrl } from "@/lib/validate";
+import { isEmail, isWebUrl, limits } from "@/lib/validate";
 
 import { Arrow, ButtonLink } from "./layout-parts";
 import { OptionSelect } from "./option-select";
-
-const formCategories: CategoryId[] = ["jobs", "property", "sale", "services", "business", "education", "events"];
 
 type Errors = Partial<Record<keyof DraftForm, string>>;
 
@@ -48,6 +46,7 @@ export function PostWizard() {
   const { step, plan: planId, form } = useDraft();
   const [errors, setErrors] = useState<Errors>({});
   const [accepted, setAccepted] = useState(false);
+  const [pending, startTransition] = useTransition();
   const [published, setPublished] = useState(false);
   const plan = getPlan(planId);
   const total = formatPrice(plan.price, lang);
@@ -78,23 +77,16 @@ export function PostWizard() {
       toast.error(t.termsError);
       return;
     }
-    // Het e-mailadres bewaren we niet zolang er geen server achter zit.
-    const saved = addAd({
-      plan: planId,
-      category: form.category,
-      title: form.title.trim(),
-      city: form.city.trim(),
-      name: form.name.trim(),
-      url: form.url.trim(),
-      desc: form.desc.trim(),
+    startTransition(async () => {
+      const result = await createAd({ ...form, plan: planId }).catch(() => ({ ok: false }));
+      if (!result.ok) {
+        toast.error(t.actionError);
+        return;
+      }
+      updateDraft(emptyDraft);
+      setPublished(true);
+      window.scrollTo(0, 0);
     });
-    if (!saved) {
-      toast.error(t.saveError);
-      return;
-    }
-    updateDraft(emptyDraft);
-    setPublished(true);
-    window.scrollTo(0, 0);
   }
 
   const input = (key: "title" | "city" | "name" | "email" | "url", label: string, props = {}) => (
@@ -177,8 +169,8 @@ export function PostWizard() {
 
         {step === 2 && (
           <form onSubmit={checkForm} noValidate className="grid gap-5 rounded-xl border p-5 sm:grid-cols-2 md:p-6">
-            {input("title", `${t.fieldTitle} *`, { maxLength: 120 })}
-            {input("city", `${t.city} *`, { maxLength: 80 })}
+            {input("title", `${t.fieldTitle} *`, { maxLength: limits.title })}
+            {input("city", `${t.city} *`, { maxLength: limits.city })}
             <Field id="category" label={t.category}>
               <OptionSelect
                 id="category"
@@ -188,14 +180,14 @@ export function PostWizard() {
                 options={formCategories.map((id) => ({ value: id, label: t.categories[id] }))}
               />
             </Field>
-            {input("name", `${t.fieldName} *`, { maxLength: 120 })}
-            {input("email", `${t.fieldEmail} *`, { type: "email", autoComplete: "email" })}
-            {input("url", t.fieldUrl, { type: "url", placeholder: "https://" })}
+            {input("name", `${t.fieldName} *`, { maxLength: limits.title })}
+            {input("email", `${t.fieldEmail} *`, { type: "email", autoComplete: "email", maxLength: limits.email })}
+            {input("url", t.fieldUrl, { type: "url", placeholder: "https://", maxLength: limits.url })}
             <Field id="desc" label={`${t.fieldDesc} *`} error={errors.desc} className="sm:col-span-2">
               <Textarea
                 id="desc"
                 rows={6}
-                maxLength={3000}
+                maxLength={limits.desc}
                 value={form.desc}
                 onChange={(event) => change({ desc: event.target.value })}
                 aria-invalid={Boolean(errors.desc)}
@@ -239,7 +231,7 @@ export function PostWizard() {
             </Label>
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => goTo(2)}>{t.edit}</Button>
-              <Button onClick={publish}>{plan.price ? t.buyDemo : t.publishFree}</Button>
+              <Button onClick={publish} disabled={pending}>{plan.price ? t.buyDemo : t.publishFree}</Button>
             </div>
           </>
         )}

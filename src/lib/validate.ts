@@ -1,4 +1,4 @@
-export const isEmail = (value: string) => /^\S+@\S+\.\S+$/.test(value.trim());
+export const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 
 export function isWebUrl(value: string) {
   try {
@@ -7,3 +7,6 @@ export function isWebUrl(value: string) {
     return false;
   }
 }
+
+/** Maximale lengtes, voor de formulieren en de server. */
+export const limits = { title: 120, city: 80, name: 120, email: 200, url: 500, desc: 3000, message: 3000 };
