@@ -4,6 +4,7 @@ import { and, count, eq, gt, inArray, ne, sql } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { refresh } from "next/cache";
 
+import { testMinutes } from "@/data/demo";
 import { getPlan, plans, type PlanId } from "@/data/plans";
 import { getDb } from "@/db";
 import { ads, contactMessages, newsletterSubscribers } from "@/db/schema";
@@ -42,7 +43,8 @@ async function guarded<T>(name: string, run: () => Promise<T>): Promise<T | Fail
   }
 }
 
-const expiryFor = (plan: PlanId) => new Date(Date.now() + getPlan(plan).days * 86_400_000);
+const expiryFor = (plan: PlanId) =>
+  new Date(Date.now() + (testMinutes === null ? getPlan(plan).days * 86_400_000 : testMinutes * 60_000));
 
 export async function createAd(input: DraftForm & { plan: string; image?: File }): Promise<CreateResult> {
   const ad = {
@@ -132,6 +134,19 @@ export async function reviewAd(id: string, status: "approved" | "rejected"): Pro
       .update(ads)
       .set(status === "approved" ? { status, expiresAt: expiryFor(ad.plan) } : { status })
       .where(and(eq(ads.id, id), inArray(ads.status, status === "approved" ? ["pending", "rejected"] : ["pending", "approved"])));
+    refresh();
+    return { ok: true };
+  });
+}
+
+/** Testknop van de beheerder: laat de looptijd nu aflopen in plaats van over een uur. */
+export async function expireNow(id: string): Promise<ActionResult> {
+  if (testMinutes === null || !isUuid(text(id))) return { ok: false, reason: "invalid" };
+  return guarded<ActionResult>("Laten aflopen", async () => {
+    await getDb()
+      .update(ads)
+      .set({ expiresAt: sql`now()` })
+      .where(and(eq(ads.id, id), eq(ads.status, "approved"), gt(ads.expiresAt, sql`now()`)));
     refresh();
     return { ok: true };
   });

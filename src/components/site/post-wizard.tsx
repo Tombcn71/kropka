@@ -24,6 +24,7 @@ import { ImageField } from "./image-field";
 import { Arrow } from "./layout-parts";
 import { OptionSelect } from "./option-select";
 import { OrderDone } from "./order-done";
+import { TestBadge } from "./run-time";
 
 type Errors = Partial<Record<keyof DraftForm, string>>;
 
@@ -168,7 +169,7 @@ export function PostWizard() {
                     <span className="block font-bold">{localize(option.name, lang)}</span>
                     <span className="block text-sm text-muted-foreground">{localize(option.desc, lang)}</span>
                     <span className="block text-sm font-semibold text-navy tabular-nums">
-                      {option.price ? formatPrice(option.price, lang) : t.free} · {option.days} {t.days}
+                      {option.price ? formatPrice(option.price, lang) : t.free} · {option.days} {t.days} <TestBadge />
                     </span>
                   </span>
                 </label>
@@ -229,10 +230,10 @@ export function PostWizard() {
                 [t.city, form.city],
                 [isFirm ? t.fieldContact : t.fieldName, form.name],
                 [t.fieldEmail, form.email],
-                [t.period, `${plan.days} ${t.days}`],
+                [t.period, <>{plan.days} {t.days} <TestBadge /></>],
                 [t.total, total],
               ].map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-6 py-3">
+                <div key={String(label)} className="flex justify-between gap-6 py-3">
                   <dt className="text-muted-foreground">{label}</dt>
                   <dd className="text-right font-bold wrap-anywhere">{value}</dd>
                 </div>
@@ -255,7 +256,7 @@ export function PostWizard() {
         <h2 className="text-lg">{t.order}</h2>
         <p className="mt-3 font-semibold">{localize(plan.name, lang)}</p>
         <p className="mt-1 text-[32px] leading-tight font-extrabold tracking-tight text-navy tabular-nums">{total}</p>
-        <p className="mt-1 text-sm text-muted-foreground">{t.period}: {plan.days} {t.days}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{t.period}: {plan.days} {t.days} <TestBadge /></p>
         <p className="mt-4 text-[13px] text-muted-foreground">{t.orderNote}</p>
       </aside>
     </div>

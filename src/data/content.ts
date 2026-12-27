@@ -27,6 +27,8 @@ export type Item = {
   /** Door een bezoeker geplaatst, dus geen voorbeeldinhoud. */
   isUserAd?: boolean;
   highlighted?: boolean;
+  /** Einde van de looptijd (ISO), alleen als de publicatie online staat. */
+  expiresAt?: string;
 };
 
 export type EventItem = Item & { date: string; city: string };

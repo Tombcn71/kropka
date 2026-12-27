@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { LatestAds, LatestAdsFallback } from "@/components/site/ads-lists";
+import { LiveRefresh } from "@/components/site/auto-refresh";
 import { HeroIllustration } from "@/components/site/hero-illustration";
 import { NextEventMonth, UpcomingEvents } from "@/components/site/home-lists";
 import { Icon } from "@/components/site/icon";
@@ -27,6 +28,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <LiveRefresh />
       <section className={cn(container, "grid items-center gap-8 py-10 lg:grid-cols-[1.15fr_.85fr] lg:gap-14 lg:pt-20 lg:pb-14")}>
         <div>
           <Eyebrow>{t.heroPill}</Eyebrow>

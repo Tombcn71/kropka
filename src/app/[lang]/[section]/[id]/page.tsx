@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { LiveRefresh, RefreshWhenExpired } from "@/components/site/auto-refresh";
 import { ContactForm } from "@/components/site/contact-form";
 import { Arrow, container, WithSidebar } from "@/components/site/layout-parts";
 import { Badge } from "@/components/ui/badge";
@@ -58,6 +59,7 @@ export default async function ItemPage({ params }: Props) {
 
   return (
     <div className={`${container} pt-8 md:pt-12`}>
+      {item.isUserAd && <><LiveRefresh /><RefreshWhenExpired items={[item]} /></>}
       <Link href={`/${lang}/${section}`} className="mb-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold hover:text-navy">
         <ArrowLeft aria-hidden className="size-4 text-brand-orange" />{t[sectionTitles[section]]}
       </Link>

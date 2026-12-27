@@ -9,6 +9,7 @@ import { getI18n } from "@/i18n/server";
 import { listPublished } from "@/lib/ads";
 import { isWebUrl } from "@/lib/validate";
 
+import { RefreshWhenExpired } from "./auto-refresh";
 import { ItemLink } from "./item-link";
 import { Arrow, ButtonLink, container, Eyebrow } from "./layout-parts";
 import { NewsletterForm } from "./newsletter-form";
@@ -32,6 +33,7 @@ async function MainBannerSlot() {
   if (!item) return <FreeMainBanner />;
   return (
     <div className="relative flex flex-wrap items-center justify-between gap-6">
+      <RefreshWhenExpired items={[item]} />
       <div className="min-w-0 flex-1 basis-72">
         <Eyebrow>{t.adLabel}</Eyebrow>
         {item.isPending && <Badge variant="outline" className="mt-2">{t.statusPending}</Badge>}
@@ -78,6 +80,7 @@ async function SideBannerSlot() {
   if (!item) return <FreeSideBanner />;
   return (
     <>
+      <RefreshWhenExpired items={[item]} />
       <p className="text-[13px] font-medium text-muted-foreground">{t.adLabel}</p>
       {item.isPending && <Badge variant="outline" className="mt-2">{t.statusPending}</Badge>}
       {item.image && (

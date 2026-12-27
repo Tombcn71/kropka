@@ -6,6 +6,7 @@ import { getOverview, listOwnAds, listPublished } from "@/lib/ads";
 
 import { AccountPanel } from "./account-panel";
 import { AdminPanel } from "./admin-panel";
+import { RefreshWhenExpired } from "./auto-refresh";
 import { ItemCard } from "./item-card";
 
 function AdsGrid({ items }: { items: typeof sampleAds }) {
@@ -19,7 +20,13 @@ function AdsGrid({ items }: { items: typeof sampleAds }) {
 export const LatestAdsFallback = () => <AdsGrid items={sampleAds} />;
 
 export async function LatestAds() {
-  return <AdsGrid items={[...(await listPublished("ads", 4)), ...sampleAds]} />;
+  const items = await listPublished("ads", 4);
+  return (
+    <>
+      <RefreshWhenExpired items={items} />
+      <AdsGrid items={[...items, ...sampleAds]} />
+    </>
+  );
 }
 
 export async function OwnAds() {

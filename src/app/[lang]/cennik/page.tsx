@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 
 import { container, PageHeading } from "@/components/site/layout-parts";
 import { PlanLink } from "@/components/site/plan-link";
+import { TestBadge } from "@/components/site/run-time";
 import { plans } from "@/data/plans";
 import { localize } from "@/i18n/config";
 import { formatPrice } from "@/i18n/format";
@@ -23,6 +24,7 @@ export default async function PricingPage() {
               {plan.price ? formatPrice(plan.price, lang) : t.free}
               <span className="text-sm font-normal tracking-normal text-muted-foreground"> / {plan.days} {t.days}</span>
             </p>
+            <p className="mt-2 empty:hidden"><TestBadge /></p>
             <p className="mt-3 text-sm text-muted-foreground">{localize(plan.desc, lang)}</p>
             <ul className="my-6 space-y-2 text-sm">
               {[t.featReview, t.featPanel].map((feature) => (

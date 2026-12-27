@@ -9,6 +9,7 @@ import { useI18n } from "@/i18n/client";
 import { localize } from "@/i18n/config";
 import type { CategoryId } from "@/i18n/pl";
 
+import { RefreshWhenExpired } from "./auto-refresh";
 import { ItemCard } from "./item-card";
 import { Empty } from "./layout-parts";
 import { OptionSelect } from "./option-select";
@@ -30,7 +31,13 @@ function WithPublished({ items, published, children }: {
 function Loaded({ items, published, children }: {
   items: Item[]; published: Published; children: (items: Item[]) => ReactNode;
 }) {
-  return children([...use(published), ...items]);
+  const loaded = use(published);
+  return (
+    <>
+      <RefreshWhenExpired items={loaded} />
+      {children([...loaded, ...items])}
+    </>
+  );
 }
 
 /** Zoekbare lijst. */

@@ -2,6 +2,7 @@ import type { Item } from "@/data/content";
 import { getI18n } from "@/i18n/server";
 import { listPublished } from "@/lib/ads";
 
+import { LiveRefresh } from "./auto-refresh";
 import { Directory } from "./directory";
 import { ButtonLink, container, PageHeading, WithSidebar } from "./layout-parts";
 import { PlanLink } from "./plan-link";
@@ -21,6 +22,7 @@ export async function DirectoryPage({ section, items }: { section: Section; item
 
   return (
     <div className={container}>
+      <LiveRefresh />
       <PageHeading title={t[`${section}Title`]} sub={t[`${section}Sub`]} action={action} />
       <WithSidebar sidebar={<Sidebar />}>
         <Directory

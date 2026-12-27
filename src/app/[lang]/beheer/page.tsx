@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { AdminOverview } from "@/components/site/ads-lists";
+import { LiveRefresh } from "@/components/site/auto-refresh";
 import { ButtonLink, container, PageHeading } from "@/components/site/layout-parts";
 import { ResetButton } from "@/components/site/reset-button";
 import { getI18n } from "@/i18n/server";
@@ -15,6 +16,7 @@ export default async function AdminPage() {
   const { lang, t } = await getI18n();
   return (
     <div className={container}>
+      <LiveRefresh />
       <PageHeading
         title={t.adminTitle}
         sub={t.adminSub}

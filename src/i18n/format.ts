@@ -26,3 +26,11 @@ export function formatMonth(month: string, lang: Lang) {
   }).format(new Date(`${month}-01T12:00:00Z`));
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
+
+/** Getal met eenheid in de juiste taalvorm, zoals "1 uur" of "5 dni". */
+export const formatUnit = (value: number, unit: "minute" | "hour" | "day", lang: Lang) =>
+  new Intl.NumberFormat(locales[lang], { style: "unit", unit, unitDisplay: "long" }).format(value);
+
+/** Tijdstip in de tijdzone van de bezoeker; alleen in de browser gebruiken. */
+export const formatTime = (date: string, lang: Lang) =>
+  new Intl.DateTimeFormat(locales[lang], { hour: "2-digit", minute: "2-digit" }).format(new Date(date));

@@ -16,10 +16,13 @@ import { localize } from "@/i18n/config";
 import { formatPrice } from "@/i18n/format";
 import type { OwnAd } from "@/lib/ads";
 
+import { RefreshWhenExpired } from "./auto-refresh";
 import { Icon, type IconName } from "./icon";
 import { Arrow, ButtonLink, Empty, SectionHeading } from "./layout-parts";
 import { PlanLink } from "./plan-link";
+import { OnlineInfo, TestBadge } from "./run-time";
 import { Stats } from "./stats";
+import { usePhaseLabels } from "./use-phase-labels";
 
 function RemoveButton({ id, title }: { id: string; title: string }) {
   const { t } = useI18n();
@@ -65,7 +68,7 @@ function StartCards() {
             <Icon name={card.icon} />
             <h3 className="mt-3">{card.title}</h3>
             <p className="mt-1 text-sm text-muted-foreground">{card.text}</p>
-            <p className="mt-2 mb-5 text-sm font-semibold text-navy tabular-nums">{card.price}</p>
+            <p className="mt-2 mb-5 text-sm font-semibold text-navy tabular-nums">{card.price} <TestBadge /></p>
             <PlanLink plan={card.plan} step={card.step} aria-label={card.title} className="mt-auto self-start">{card.action}<Arrow /></PlanLink>
           </div>
         ))}
@@ -76,16 +79,17 @@ function StartCards() {
 
 export function AccountPanel({ ads }: { ads: OwnAd[] }) {
   const { lang, t } = useI18n();
-  const statusLabels = { pending: t.statusPending, approved: t.statusApproved, rejected: t.statusRejected };
+  const phaseLabels = usePhaseLabels();
   const spend = ads.reduce((sum, ad) => sum + (ad.payment === "paid" ? ad.amountCents : 0), 0);
   const stats: [string, string | number][] = [
     [t.myPublications, ads.length],
-    [t.activeCampaigns, ads.filter((ad) => ad.isActive).length],
+    [t.activeCampaigns, ads.filter((ad) => ad.phase === "online").length],
     [t.demoSpend, formatPrice(spend / 100, lang)],
   ];
 
   return (
     <>
+      <RefreshWhenExpired items={ads.filter((ad) => ad.phase === "online")} />
       <StartCards />
       <Stats items={stats} />
       <SectionHeading
@@ -97,15 +101,16 @@ export function AccountPanel({ ads }: { ads: OwnAd[] }) {
           {ads.map((ad) => (
             <li key={ad.id} className="flex items-center justify-between gap-4 rounded-xl border p-5">
               <div className="min-w-0">
-                <Badge variant="secondary" className="mb-1">{ad.payment === "open" ? t.paymentOpen : statusLabels[ad.status]}</Badge>
+                <Badge variant={ad.phase === "online" ? "default" : "secondary"} className="mb-1">{phaseLabels[ad.phase]}</Badge>
                 <h3 className="text-lg wrap-anywhere">
-                  {ad.isVisible ? (
+                  {ad.phase === "online" || ad.phase === "pending" ? (
                     <Link href={`/${lang}/${getPlan(ad.plan).place === "firms" ? "firmy" : "ogloszenia"}/${ad.id}`} className="hover:text-navy hover:underline">{ad.title}</Link>
                   ) : ad.title}
                 </h3>
                 <p className="mt-0.5 text-[13px] font-medium text-muted-foreground wrap-anywhere">
                   {[ad.city, t.categories[ad.category], localize(getPlan(ad.plan).name, lang)].join(" · ")}
                 </p>
+                {ad.phase === "online" && <OnlineInfo plan={ad.plan} expiresAt={ad.expiresAt} />}
               </div>
               <div className="flex shrink-0 flex-wrap justify-end gap-2">
                 {ad.payment === "open" && (
