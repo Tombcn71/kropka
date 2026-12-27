@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { AdminHeading } from "@/components/site/admin-nav";
 import { AdminOverview } from "@/components/site/ads-lists";
 import { LiveRefresh } from "@/components/site/auto-refresh";
-import { ButtonLink, container, PageHeading } from "@/components/site/layout-parts";
-import { ResetButton } from "@/components/site/reset-button";
+import { container } from "@/components/site/layout-parts";
 import { getI18n } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,20 +13,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AdminPage() {
-  const { lang, t } = await getI18n();
+  const { t } = await getI18n();
   return (
     <div className={container}>
       <LiveRefresh />
-      <PageHeading
-        title={t.adminTitle}
-        sub={t.adminSub}
-        action={
-          <div className="flex flex-wrap gap-2">
-            <ResetButton />
-            <ButtonLink href={`/${lang}/login`} variant="outline">{t.logout}</ButtonLink>
-          </div>
-        }
-      />
+      <AdminHeading active="ads" />
       <Suspense fallback={<p className="text-muted-foreground">{t.loading}</p>}>
         <AdminOverview />
       </Suspense>

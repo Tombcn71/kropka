@@ -10,8 +10,8 @@ import { Icon } from "@/components/site/icon";
 import { ItemCard } from "@/components/site/item-card";
 import { Accent, Arrow, ButtonLink, container, Eyebrow, SectionHeading, WithSidebar } from "@/components/site/layout-parts";
 import { Banner, Sidebar } from "@/components/site/promo";
-import { articles } from "@/data/content";
 import { getI18n } from "@/i18n/server";
+import { listArticles } from "@/lib/articles";
 import { cn } from "@/lib/utils";
 
 const sections = [
@@ -24,7 +24,7 @@ const sections = [
 ] as const;
 
 export default async function HomePage() {
-  const { lang, t } = await getI18n();
+  const [{ lang, t }, articles] = await Promise.all([getI18n(), listArticles()]);
 
   return (
     <>
@@ -78,7 +78,7 @@ export default async function HomePage() {
       <section className={cn(container, "py-12")}>
         <SectionHeading
           title={t.latestArticles}
-          sub={t.latestArticlesSub}
+          sub={t.blogSub}
           action={<ButtonLink href={`/${lang}/blog`} variant="outline">{t.allArticles}<Arrow /></ButtonLink>}
         />
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

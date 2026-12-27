@@ -1,8 +1,10 @@
-import { index, integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
+import type { ArticleCategory } from "@/data/article-options";
 import type { PlanId } from "@/data/plans";
 import type { Lang } from "@/i18n/config";
 import type { CategoryId } from "@/i18n/pl";
+import type { ArticleTexts } from "@/lib/article-form";
 
 export const adStatus = pgEnum("ad_status", ["pending", "approved", "rejected"]);
 
@@ -56,4 +58,17 @@ export const contactMessages = pgTable("contact_messages", {
   message: text("message").notNull(),
   lang: text("lang").$type<Lang>().notNull(),
   createdAt,
+});
+
+/** Blogartikelen, geschreven in het beheer. */
+export const articles = pgTable("articles", {
+  /** Ook het laatste deel van het webadres. */
+  slug: text("slug").primaryKey(),
+  texts: jsonb("texts").$type<ArticleTexts>().notNull(),
+  category: text("category").$type<ArticleCategory>().notNull(),
+  date: date("date", { mode: "string" }).notNull(),
+  imageUrl: text("image_url"),
+  published: boolean("published").notNull().default(false),
+  createdAt,
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

@@ -2,13 +2,16 @@
 
 import { and, count, eq, gt, inArray, ne, sql } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
-import { refresh } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 
+import { articleSeed } from "@/data/article-seed";
 import { testMinutes } from "@/data/demo";
 import { getPlan, plans, type PlanId } from "@/data/plans";
 import { getDb } from "@/db";
-import { ads, contactMessages, newsletterSubscribers } from "@/db/schema";
+import { ads, articles, contactMessages, newsletterSubscribers } from "@/db/schema";
 import { categoriesFor, type DraftForm } from "@/lib/ad-form";
+import { articlesTag } from "@/lib/articles";
+import { imageInUse } from "@/lib/image-use";
 import { isUploadedImage, removeAllImages, removeImage } from "@/lib/images";
 import { ensureOwnerHash, getOwnerHash } from "@/lib/owner";
 import { isEmail, isUuid, isWebUrl, limits } from "@/lib/validate";
@@ -64,10 +67,8 @@ export async function createAd(input: DraftForm & { plan: string; image?: string
   return guarded<CreateResult>("Advertentie opslaan", async () => {
     if (await isBusy(ads, ad.email)) return { ok: false, reason: "busy" };
     const ownerHash = await ensureOwnerHash();
-    if (imageUrl) {
-      // Een foto hoort bij één advertentie; anders zou je met jouw advertentie andermans foto kunnen wissen.
-      const inUse = await getDb().select({ id: ads.id }).from(ads).where(eq(ads.imageUrl, imageUrl)).limit(1);
-      if (inUse.length > 0 || !(await isUploadedImage(imageUrl))) return { ok: false, reason: "image" };
+    if (imageUrl && ((await imageInUse(imageUrl)) || !(await isUploadedImage(imageUrl)))) {
+      return { ok: false, reason: "image" };
     }
     const [row] = await getDb().insert(ads).values({
       ...ad,
@@ -147,6 +148,7 @@ export async function expireNow(id: string): Promise<ActionResult> {
 
 /**
  * Wist alle demogegevens: publicaties met foto's, contactberichten en nieuwsbriefadressen.
+ * De blog gaat terug naar de voorbeeldartikelen.
  * LET OP: iedereen die de beheerpagina kent kan dit. Verwijderen voor de echte lancering.
  */
 export async function resetDemo(): Promise<ActionResult> {
@@ -156,8 +158,11 @@ export async function resetDemo(): Promise<ActionResult> {
       db.delete(ads),
       db.delete(contactMessages),
       db.delete(newsletterSubscribers),
+      db.delete(articles),
+      db.insert(articles).values(articleSeed),
     ]);
     await removeAllImages();
+    updateTag(articlesTag);
     refresh();
     return { ok: true };
   });

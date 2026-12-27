@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { LiveRefresh, RefreshWhenExpired } from "@/components/site/auto-refresh";
+import { ArticleBody } from "@/components/site/article-body";
 import { ContactForm } from "@/components/site/contact-form";
 import { Arrow, container, WithSidebar } from "@/components/site/layout-parts";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +15,7 @@ import { localize } from "@/i18n/config";
 import { formatDate } from "@/i18n/format";
 import { getI18n } from "@/i18n/server";
 import { getPublished } from "@/lib/ads";
+import { getArticle } from "@/lib/articles";
 import { isWebUrl } from "@/lib/validate";
 
 // Publicaties uit de database zijn vooraf niet bekend; die pagina's wachten op de database.
@@ -31,9 +33,14 @@ type Props = PageProps<"/[lang]/[section]/[id]">;
 async function findItem(params: Props["params"]) {
   const { section, id } = await params;
   if (!Object.hasOwn(samples, section)) notFound();
+  if (section === "blog") {
+    const article = await getArticle(id);
+    if (!article) notFound();
+    return { section: "blog" as const, item: article, body: article.body };
+  }
   const item = samples[section as Section].find((sample) => sample.id === id) ?? (await getPublished(id));
   if (!item || itemPath(item) !== `/${section}/${id}`) notFound();
-  return { section: section as Section, item };
+  return { section: section as Section, item, body: undefined };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -46,7 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ItemPage({ params }: Props) {
-  const [{ lang, t }, { section, item }] = await Promise.all([getI18n(), findItem(params)]);
+  const [{ lang, t }, { section, item, body }] = await Promise.all([getI18n(), findItem(params)]);
   const title = localize(item.title, lang);
   const meta = [item.name, item.city, item.date && formatDate(item.date, lang)].filter(Boolean);
 
@@ -76,6 +83,7 @@ export default async function ItemPage({ params }: Props) {
             <Image src={item.image} alt={title} width={1600} height={1000} priority sizes="(min-width: 1024px) 55rem, 100vw" className="mt-6 max-h-[36rem] w-full rounded-xl bg-muted object-contain" />
           )}
           <p className="mt-6 max-w-2xl text-[17px] leading-relaxed whitespace-pre-line wrap-anywhere">{localize(item.desc, lang)}</p>
+          {body && localize(body, lang) && <ArticleBody text={localize(body, lang)} />}
           {item.url && isWebUrl(item.url) && (
             <a href={item.url} target="_blank" rel="noopener noreferrer nofollow" className={buttonVariants({ className: "mt-6" })}>
               {t.website}<Arrow />
