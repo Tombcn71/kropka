@@ -1,10 +1,10 @@
 import { ArrowUpRight } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { LatestAds, LatestAdsFallback } from "@/components/site/ads-lists";
 import { LiveRefresh } from "@/components/site/auto-refresh";
-import { HeroIllustration } from "@/components/site/hero-illustration";
 import { NextEventMonth, UpcomingEvents } from "@/components/site/home-lists";
 import { Icon } from "@/components/site/icon";
 import { ItemCard } from "@/components/site/item-card";
@@ -42,7 +42,10 @@ export default async function HomePage() {
           </div>
         </div>
         <div className="flex flex-col items-center gap-2 rounded-2xl bg-muted p-4 sm:p-6">
-          <HeroIllustration />
+          <Image
+            src="/demo/article-weekend.jpg" alt="" width={1200} height={800} preload
+            sizes="(min-width: 1024px) 32rem, 100vw" className="aspect-[16/10] w-full rounded-xl object-cover"
+          />
           <Link
             href={`/${lang}/wydarzenia`}
             className="flex w-full flex-wrap items-center gap-3 rounded-xl border bg-background sm:flex-nowrap px-4 py-3 text-sm hover:border-navy"

@@ -3,6 +3,8 @@
 De foto's in `public/demo/` komen uit de Unsplash-collectie op Wikimedia Commons en zijn vrijgegeven onder CC0:
 vrij te gebruiken, ook commercieel, zonder naamsvermelding. Ze zijn verkleind tot hoogstens 1200 pixels.
 
+Uitzonderingen: `verhuiswagen` en `verhuiswagen-dozen` vragen wel naamsvermelding. Die staat op de pagina van Oranje Transport.
+
 | Bestand | Maker | Bron |
 | --- | --- | --- |
 | ad-apartment | Jarosław Ceborski jarson | https://commons.wikimedia.org/wiki/File:Living_room_(Unsplash).jpg |
@@ -25,7 +27,7 @@ vrij te gebruiken, ook commercieel, zonder naamsvermelding. Ze zijn verkleind to
 | firm-kurek | JESHOOTS.COM jeshoots | https://commons.wikimedia.org/wiki/File:Businessman_working_and_writing_notes_in_office_(Unsplash).jpg |
 | firm-polbouw | Taduuda taduuda | https://commons.wikimedia.org/wiki/File:Home_Renovations_(Unsplash).jpg |
 | firm-fresh | Naomi Hébert naomish | https://commons.wikimedia.org/wiki/File:Kitchen_(Unsplash).jpg |
-| firm-oranje | Andrew Kambel andrewk | https://commons.wikimedia.org/wiki/File:Delivery_truck_at_sunrise_(Unsplash).jpg |
+| verhuiswagen | Stratoswift, CC BY-SA 4.0 (verkleind) | https://commons.wikimedia.org/wiki/File:VW_LT45_II_semitrailer_1.jpg |
 | firm-bakery | Drew Coffman drewcoffman | https://commons.wikimedia.org/wiki/File:Artisan_Loaves_of_Bread_(Unsplash).jpg |
 | firm-health | Tim Gouw punttim | https://commons.wikimedia.org/wiki/File:Healthy_Fruit_(Unsplash).jpg |
 | firm-restaurant | Thomas Vimare vimarethomas | https://commons.wikimedia.org/wiki/File:Glowing_light_bulbs_in_restaurant_(Unsplash).jpg |
@@ -65,5 +67,5 @@ vrij te gebruiken, ook commercieel, zonder naamsvermelding. Ze zijn verkleind to
 | article-company | rawpixel.com rawpixel | https://commons.wikimedia.org/wiki/File:Marketing_plan_(Unsplash).jpg |
 | article-weekend | Eddie Hooiveld | https://commons.wikimedia.org/wiki/File:Lelystad_Airport_flowerfield.jpg |
 | article-insurance | Marco Ceschi spantax | https://commons.wikimedia.org/wiki/File:A_mother_and_her_children_on_a_pier_(Unsplash).jpg |
-| banner-main | Jason Blackeye jeisblack | https://commons.wikimedia.org/wiki/File:Empty_highway_(Unsplash).jpg |
+| verhuiswagen-dozen | brownpau, CC BY 2.0 (verkleind) | https://commons.wikimedia.org/wiki/File:An_Overview_of_Moving_Companies_and_Their_Use_of_Moving_Boxes.jpg |
 | banner-side | Annie Spratt anniespratt | https://commons.wikimedia.org/wiki/File:Flowers_on_a_set_table_(Unsplash).jpg |

@@ -184,6 +184,7 @@ const pl = {
   adminApproved: "Opublikowano",
   adminRejected: "Nie jest już widoczne",
   adminEmpty: "Brak publikacji na tej liście.",
+  photo: "Zdjęcia",
   imageChoose: "Wybierz zdjęcie",
   imageReplace: "Zmień zdjęcie",
   imageError: "Nie udało się przesłać zdjęcia. Sprawdź internet i spróbuj ponownie.",

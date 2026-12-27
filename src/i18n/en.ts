@@ -186,6 +186,7 @@ const en: Dictionary = {
   adminApproved: "Now online",
   adminRejected: "Not online",
   adminEmpty: "There are no publications in this list.",
+  photo: "Photos",
   imageChoose: "Choose photo",
   imageReplace: "Change photo",
   imageError: "The photo could not be uploaded. Check your internet connection and try again.",

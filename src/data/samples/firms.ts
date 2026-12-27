@@ -25,7 +25,11 @@ export const firms: Item[] = [
     ),
   },
   {
-    id: "firm-oranje", icon: "truck", category: "transport", city: "Amsterdam", title: "Oranje Transport", highlighted: true,
+    id: "firm-oranje", icon: "truck", category: "transport", city: "Amsterdam", title: "Oranje Transport", highlighted: true, image: "/demo/verhuiswagen-dozen.jpg",
+    credits: [
+      { name: "Stratoswift (banner)", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/wiki/File:VW_LT45_II_semitrailer_1.jpg" },
+      { name: "brownpau", license: "CC BY 2.0", url: "https://commons.wikimedia.org/wiki/File:An_Overview_of_Moving_Companies_and_Their_Use_of_Moving_Boxes.jpg" },
+    ],
     desc: text(
       "Przeprowadzki i transport krajowy, a dwa razy w tygodniu także kursy do Polski. Pakujemy, rozkręcamy i skręcamy meble, a rzeczy są ubezpieczone na czas przewozu.\n\nPotrzebujesz tylko busa z kierowcą? To też możliwe, już od dwóch godzin.",
       "Verhuizingen en binnenlands transport, en twee keer per week ook ritten naar Polen. We pakken in, halen meubels uit elkaar en zetten ze weer op. Je spullen zijn onderweg verzekerd.\n\nAlleen een bus met chauffeur nodig? Dat kan al vanaf twee uur.",

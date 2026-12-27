@@ -8,7 +8,7 @@ const banner = (firm: string, image: string, title: Item["title"], desc: Item["d
 /** Voorbeeldbanners, zichtbaar zolang niemand de plek heeft geboekt. Ze verwijzen naar een bedrijf in de gids. */
 export const demoBanners = {
   main: banner(
-    "firm-oranje", "banner-main",
+    "firm-oranje", "verhuiswagen",
     text("Przeprowadzka? My wszystko przewieziemy", "Verhuizen? Wij brengen alles over"),
     text(
       "Oranje Transport pakuje, przewozi i ustawia. W całej Holandii i dwa razy w tygodniu do Polski. Poproś o bezpłatną wycenę.",

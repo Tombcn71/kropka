@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
 
 import { LiveRefresh, RefreshWhenExpired } from "@/components/site/auto-refresh";
 import { ArticleBody } from "@/components/site/article-body";
@@ -89,6 +90,14 @@ export default async function ItemPage({ params }: Props) {
             <a href={item.url} target="_blank" rel="noopener noreferrer nofollow" className={buttonVariants({ className: "mt-6" })}>
               {t.website}<Arrow />
             </a>
+          )}
+          {item.credits && (
+            <p className="mt-8 text-[13px] text-muted-foreground">
+              {t.photo}:{" "}
+              {item.credits.map(({ name, license, url }, i) => (
+                <Fragment key={url}>{i > 0 && ", "}<a href={url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{name}, {license}</a></Fragment>
+              ))}
+            </p>
           )}
           {!item.isUserAd && <p className="mt-8 text-[13px] text-muted-foreground">{t.sampleNote}</p>}
         </article>

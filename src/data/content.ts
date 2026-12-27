@@ -25,6 +25,8 @@ export type Item = {
   name?: string;
   url?: string;
   image?: string;
+  /** Naamsvermelding, voor foto's waarvan de licentie dat vraagt. */
+  credits?: { name: string; license: string; url: string }[];
   /** Alleen nodig bij publicaties uit de database; zie `sectionOf`. */
   section?: Section;
   isNew?: boolean;
@@ -39,8 +41,8 @@ export type Item = {
 
 export type EventItem = Item & { date: string; city: string };
 
-/** Elke voorbeeldvermelding heeft een eigen foto: public/demo/<id>.jpg. */
-const withPhoto = <T extends Item>(items: T[]) => items.map((item) => ({ ...item, image: `/demo/${item.id}.jpg` }));
+/** Elke voorbeeldvermelding heeft een eigen foto, standaard public/demo/<id>.jpg. Geef een vervangende foto een nieuwe naam: de oude blijft anders in de cache staan. */
+const withPhoto = <T extends Item>(items: T[]) => items.map((item) => ({ ...item, image: item.image ?? `/demo/${item.id}.jpg` }));
 
 export const ads = withPhoto(sampleAds);
 export const firms = withPhoto(sampleFirms);

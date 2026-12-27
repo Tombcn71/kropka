@@ -186,6 +186,7 @@ const nl: Dictionary = {
   adminApproved: "Staat nu online",
   adminRejected: "Staat niet online",
   adminEmpty: "Er staan geen publicaties in deze lijst.",
+  photo: "Foto's",
   imageChoose: "Foto kiezen",
   imageReplace: "Andere foto kiezen",
   imageError: "De foto uploaden is niet gelukt. Controleer je internet en probeer het opnieuw.",
