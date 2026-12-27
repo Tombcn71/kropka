@@ -10,6 +10,7 @@ import {
   assistantText, bubbleTopics, findTopic, starterTopics, topics, type TopicId,
 } from "@/data/assistant";
 import { useI18n } from "@/i18n/client";
+import { localize } from "@/i18n/config";
 import { createBrowserStore } from "@/lib/browser-store";
 import { useSpeech } from "@/lib/use-speech";
 import { cn } from "@/lib/utils";
@@ -70,7 +71,7 @@ export function Assistant() {
     lang: speechLanguages[lang],
     onText: setInput,
     onDone: (text) => ask(text),
-    onError: () => toast.error(assistantText.micError[lang]),
+    onError: () => toast.error(localize(assistantText.micError, lang)),
   });
 
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -103,7 +104,7 @@ export function Assistant() {
       const answer = topic ? topics[topic].answer : assistantText.fallback;
       setThinking(false);
       setTyping(true);
-      setMessages((current) => [...current, { role: "assistant", text: answer[lang], topic }]);
+      setMessages((current) => [...current, { role: "assistant", text: localize(answer, lang), topic }]);
     }, 700);
   }
 
@@ -111,9 +112,9 @@ export function Assistant() {
     setOpen(true);
     setMobileBubbles(false);
     if (topic) {
-      ask(topics[topic].question[lang], topic);
+      ask(localize(topics[topic].question, lang), topic);
     } else if (messages.length === 0) {
-      setMessages([{ role: "assistant", text: assistantText.greeting[lang] }]);
+      setMessages([{ role: "assistant", text: localize(assistantText.greeting, lang) }]);
       setTyping(true);
     }
   }
@@ -137,15 +138,15 @@ export function Assistant() {
         >
           {bubbleTopics.map((id) => (
             <button key={id} type="button" onClick={() => openChat(id)} className={bubble}>
-              {topics[id].question[lang]}
+              {localize(topics[id].question, lang)}
             </button>
           ))}
           <button type="button" onClick={() => openChat()} className={cn(bubble, "border-dashed border-input text-muted-foreground md:hidden")}>
-            {assistantText.other[lang]}
+            {localize(assistantText.other, lang)}
           </button>
           <button
             type="button"
-            aria-label={assistantText.hide[lang]}
+            aria-label={localize(assistantText.hide, lang)}
             onClick={() => {
               setMobileBubbles(false);
               if (isDesktop()) hiddenStore.set(true);
@@ -166,7 +167,7 @@ export function Assistant() {
             className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-flash bg-linear-to-r from-transparent via-white/45 to-transparent motion-reduce:hidden"
           />
           <Sparkles aria-hidden className="relative size-5 text-brand-orange" />
-          <span className="relative">{assistantText.button[lang]}</span>
+          <span className="relative">{localize(assistantText.button, lang)}</span>
         </button>
       </>
     );
@@ -183,7 +184,7 @@ export function Assistant() {
   return (
     <div
       role="dialog"
-      aria-label={assistantText.title[lang]}
+      aria-label={localize(assistantText.title, lang)}
       onKeyDown={(event) => event.key === "Escape" && closeChat()}
       className="fixed inset-0 z-50 flex h-dvh flex-col overflow-hidden bg-card md:inset-auto md:right-4 md:bottom-4 md:h-136 md:max-h-[calc(100dvh-2rem)] md:w-96 md:rounded-2xl md:border md:shadow-xl"
     >
@@ -192,8 +193,8 @@ export function Assistant() {
           <Sparkles aria-hidden className="size-5 text-brand-orange" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-bold">{assistantText.title[lang]}</p>
-          <p className="text-[13px] text-white/80">{assistantText.subtitle[lang]}</p>
+          <p className="font-bold">{localize(assistantText.title, lang)}</p>
+          <p className="text-[13px] text-white/80">{localize(assistantText.subtitle, lang)}</p>
         </div>
         <button
           type="button"
@@ -219,7 +220,7 @@ export function Assistant() {
         ))}
         {thinking && (
           <p className="flex gap-1 self-start rounded-2xl rounded-bl-sm bg-muted px-4 py-3.5">
-            <span className="sr-only">{assistantText.thinking[lang]}</span>
+            <span className="sr-only">{localize(assistantText.thinking, lang)}</span>
             <span aria-hidden className="size-1.5 animate-bounce rounded-full bg-muted-foreground" />
             <span aria-hidden className="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:150ms]" />
             <span aria-hidden className="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:300ms]" />
@@ -233,16 +234,16 @@ export function Assistant() {
                 onClick={() => !isDesktop() && closeChat()}
                 className={cn(chip, "border-primary bg-primary font-semibold text-primary-foreground hover:bg-primary/80")}
               >
-                {topic.link.label[lang]}<Arrow />
+                {localize(topic.link.label, lang)}<Arrow />
               </Link>
             )}
             {suggestions.map((id) => (
-              <button key={id} type="button" onClick={() => ask(topics[id].question[lang], id)} className={chip}>
-                {topics[id].question[lang]}
+              <button key={id} type="button" onClick={() => ask(localize(topics[id].question, lang), id)} className={chip}>
+                {localize(topics[id].question, lang)}
               </button>
             ))}
             <button type="button" onClick={() => field.current?.focus()} className={cn(chip, "border-dashed border-input text-muted-foreground")}>
-              {assistantText.other[lang]}
+              {localize(assistantText.other, lang)}
             </button>
           </div>
         )}
@@ -262,20 +263,20 @@ export function Assistant() {
           value={input}
           maxLength={500}
           onChange={(event) => setInput(event.target.value)}
-          aria-label={assistantText.placeholderNoMic[lang]}
+          aria-label={localize(assistantText.placeholderNoMic, lang)}
           placeholder={
             speech.listening
-              ? assistantText.listening[lang]
+              ? localize(assistantText.listening, lang)
               : speech.supported
-                ? assistantText.placeholder[lang]
-                : assistantText.placeholderNoMic[lang]
+                ? localize(assistantText.placeholder, lang)
+                : localize(assistantText.placeholderNoMic, lang)
           }
           className="h-11 min-w-0 flex-1 rounded-full border border-input px-4 text-base placeholder:text-sm placeholder:text-muted-foreground focus-visible:outline-offset-0"
         />
         {speech.supported && (
           <button
             type="button"
-            aria-label={assistantText.mic[lang]}
+            aria-label={localize(assistantText.mic, lang)}
             aria-pressed={speech.listening}
             disabled={busy}
             onClick={speech.toggle}
@@ -289,7 +290,7 @@ export function Assistant() {
         )}
         <button
           type="submit"
-          aria-label={assistantText.send[lang]}
+          aria-label={localize(assistantText.send, lang)}
           disabled={busy || !input.trim()}
           className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:bg-border disabled:text-muted-foreground"
         >

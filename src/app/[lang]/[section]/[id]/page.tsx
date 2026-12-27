@@ -16,6 +16,7 @@ import { formatDate } from "@/i18n/format";
 import { getI18n } from "@/i18n/server";
 import { getPublished } from "@/lib/ads";
 import { getArticle } from "@/lib/articles";
+import { cn } from "@/lib/utils";
 import { isWebUrl } from "@/lib/validate";
 
 // Publicaties uit de database zijn vooraf niet bekend; die pagina's wachten op de database.
@@ -80,7 +81,7 @@ export default async function ItemPage({ params }: Props) {
           {meta.length > 0 && <p className="mt-3 text-muted-foreground wrap-anywhere">{meta.join(" · ")}</p>}
           {item.price && <p className="mt-4 text-2xl font-extrabold text-navy tabular-nums">{localize(item.price, lang)}</p>}
           {item.image && (
-            <Image src={item.image} alt={title} width={1600} height={1000} priority sizes="(min-width: 1024px) 55rem, 100vw" className="mt-6 max-h-[36rem] w-full rounded-xl bg-muted object-contain" />
+            <Image src={item.image} alt={title} width={1600} height={1000} priority sizes="(min-width: 1024px) 55rem, 100vw" className={cn("mt-6 w-full rounded-xl bg-muted", item.isUserAd ? "max-h-[36rem] object-contain" : "aspect-video object-cover")} />
           )}
           <p className="mt-6 max-w-2xl text-[17px] leading-relaxed whitespace-pre-line wrap-anywhere">{localize(item.desc, lang)}</p>
           {body && localize(body, lang) && <ArticleBody text={localize(body, lang)} />}

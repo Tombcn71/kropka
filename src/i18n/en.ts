@@ -59,7 +59,6 @@ const en: Dictionary = {
   website: "Website",
   newBadge: "New",
   featuredBadge: "Featured",
-  adSpace: "ADVERTISING SPACE",
   bannerTitle: "Your ad on Kropka.nl",
   bannerText: "Reach Polish residents in the Netherlands",
   buyAd: "Buy advertising",

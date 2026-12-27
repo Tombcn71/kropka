@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import type { Item } from "@/data/content";
+import { demoBanners } from "@/data/demo-banners";
 import { localize } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
 import { listPublished } from "@/lib/ads";
@@ -27,38 +28,37 @@ async function BannerAction({ item }: { item: Item }) {
   );
 }
 
-async function MainBannerSlot() {
+async function MainBanner({ item }: { item: Item }) {
   const { lang, t } = await getI18n();
-  const [item] = await listPublished("main", 1);
-  if (!item) return <FreeMainBanner />;
   return (
-    <div className="relative flex flex-wrap items-center justify-between gap-6">
-      <RefreshWhenExpired items={[item]} />
-      <div className="min-w-0 flex-1 basis-72">
-        <Eyebrow>{t.adLabel}</Eyebrow>
-        {item.isPending && <Badge variant="outline" className="mt-2">{t.statusPending}</Badge>}
-        <h2 className="mt-2 wrap-anywhere">{localize(item.title, lang)}</h2>
-        <p className="mt-2 mb-5 line-clamp-3 max-w-2xl text-muted-foreground wrap-anywhere">{localize(item.desc, lang)}</p>
-        <BannerAction item={item} />
+    <>
+      <div className="relative flex flex-wrap items-center justify-between gap-6">
+        <div className="min-w-0 flex-1 basis-72">
+          <Eyebrow>{t.adLabel}</Eyebrow>
+          {item.isPending && <Badge variant="outline" className="mt-2">{t.statusPending}</Badge>}
+          <h2 className="mt-2 wrap-anywhere">{localize(item.title, lang)}</h2>
+          <p className="mt-2 mb-5 line-clamp-3 max-w-2xl text-muted-foreground wrap-anywhere">{localize(item.desc, lang)}</p>
+          <BannerAction item={item} />
+        </div>
+        {item.image && (
+          <Image src={item.image} alt="" width={970} height={500} sizes="(min-width: 768px) 30rem, 100vw" className="max-h-64 w-full rounded-xl object-cover md:w-[45%]" />
+        )}
       </div>
-      {item.image && (
-        <Image src={item.image} alt="" width={970} height={500} sizes="(min-width: 768px) 30rem, 100vw" className="max-h-64 w-full rounded-xl object-cover md:w-[45%]" />
-      )}
-    </div>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-4 text-sm text-muted-foreground">
+        <p><strong className="text-foreground">{t.bannerTitle}.</strong> {t.bannerText}.</p>
+        <PlanLink plan="main-banner" variant="outline" size="sm">{t.buyAd}<Arrow /></PlanLink>
+      </div>
+    </>
   );
 }
 
-async function FreeMainBanner() {
-  const { t } = await getI18n();
+async function MainBannerSlot() {
+  const [item] = await listPublished("main", 1);
   return (
-    <div className="flex flex-wrap items-end justify-between gap-6">
-      <div>
-        <Eyebrow>{t.adSpace} • 970 × 250</Eyebrow>
-        <h2 className="mt-2">{t.bannerTitle}</h2>
-        <p className="mt-2 text-muted-foreground">{t.bannerText}</p>
-      </div>
-      <PlanLink plan="main-banner">{t.buyAd}<Arrow /></PlanLink>
-    </div>
+    <>
+      {item && <RefreshWhenExpired items={[item]} />}
+      <MainBanner item={item ?? demoBanners.main} />
+    </>
   );
 }
 
@@ -66,7 +66,7 @@ export function Banner() {
   return (
     <section className="bg-muted py-12">
       <div className={container}>
-        <Suspense fallback={<FreeMainBanner />}>
+        <Suspense fallback={<MainBanner item={demoBanners.main} />}>
           <MainBannerSlot />
         </Suspense>
       </div>
@@ -74,32 +74,32 @@ export function Banner() {
   );
 }
 
-async function SideBannerSlot() {
+async function SideBanner({ item }: { item: Item }) {
   const { lang, t } = await getI18n();
-  const [item] = await listPublished("side", 1);
-  if (!item) return <FreeSideBanner />;
   return (
     <>
-      <RefreshWhenExpired items={[item]} />
-      <p className="text-[13px] font-medium text-muted-foreground">{t.adLabel}</p>
-      {item.isPending && <Badge variant="outline" className="mt-2">{t.statusPending}</Badge>}
-      {item.image && (
-        <Image src={item.image} alt="" width={300} height={250} sizes="18rem" className="my-3 max-h-60 w-full rounded-lg object-cover" />
-      )}
-      <h2 className="mt-1 text-lg wrap-anywhere">{localize(item.title, lang)}</h2>
-      <p className="mt-2 mb-4 line-clamp-4 text-sm text-muted-foreground wrap-anywhere">{localize(item.desc, lang)}</p>
-      <BannerAction item={item} />
+      <div className="relative flex flex-col items-center">
+        <p className="text-[13px] font-medium text-muted-foreground">{t.adLabel}</p>
+        {item.isPending && <Badge variant="outline" className="mt-2">{t.statusPending}</Badge>}
+        {item.image && (
+          <Image src={item.image} alt="" width={300} height={250} sizes="18rem" className="my-3 max-h-60 w-full rounded-lg object-cover" />
+        )}
+        <h2 className="mt-1 text-lg wrap-anywhere">{localize(item.title, lang)}</h2>
+        <p className="mt-2 mb-4 line-clamp-4 text-sm text-muted-foreground wrap-anywhere">{localize(item.desc, lang)}</p>
+        <BannerAction item={item} />
+      </div>
+      <p className="mt-5 mb-2 w-full border-t pt-4 text-[13px] text-muted-foreground">{t.sideAd}</p>
+      <PlanLink plan="side-banner" variant="outline" size="sm">{t.reserve}</PlanLink>
     </>
   );
 }
 
-async function FreeSideBanner() {
-  const { t } = await getI18n();
+async function SideBannerSlot() {
+  const [item] = await listPublished("side", 1);
   return (
     <>
-      <p className="text-[13px] font-medium text-muted-foreground">{t.adLabel} • 300 × 250</p>
-      <h2 className="mt-1 mb-4 text-lg">{t.sideAd}</h2>
-      <PlanLink plan="side-banner" variant="outline">{t.reserve}</PlanLink>
+      {item && <RefreshWhenExpired items={[item]} />}
+      <SideBanner item={item ?? demoBanners.side} />
     </>
   );
 }
@@ -114,7 +114,7 @@ export async function Sidebar() {
         <ButtonLink href={`/${lang}/cennik`} variant="outline" className="mt-4 w-full">{t.viewPricing}</ButtonLink>
       </section>
       <section className="relative flex min-h-56 flex-col items-center justify-center rounded-xl bg-muted p-5 text-center">
-        <Suspense fallback={<FreeSideBanner />}>
+        <Suspense fallback={<SideBanner item={demoBanners.side} />}>
           <SideBannerSlot />
         </Suspense>
       </section>

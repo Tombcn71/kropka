@@ -5,10 +5,11 @@ import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 
 import { articleIcons } from "@/data/article-options";
+import { articleBodies } from "@/data/article-texts";
 import { articles as sampleArticles, type Item } from "@/data/content";
 import { getDb } from "@/db";
 import { articles } from "@/db/schema";
-import { languages, type Localized } from "@/i18n/config";
+import { languages, type Lang, type Localized } from "@/i18n/config";
 
 import { isComplete, type ArticleText, type ArticleTexts } from "./article-form";
 
@@ -19,8 +20,8 @@ export type Article = Item & { body: Localized };
 /** Ontbreekt een vertaling, dan tonen we het artikel in de eerste taal die er wel is. */
 function localized(texts: ArticleTexts, field: keyof ArticleText): Localized {
   const fallback = languages.find((lang) => isComplete(texts[lang])) ?? "pl";
-  const pick = (lang: (typeof languages)[number]) => texts[isComplete(texts[lang]) ? lang : fallback][field];
-  return { pl: pick("pl"), nl: pick("nl"), en: pick("en") };
+  const pick = (lang: Lang) => texts[isComplete(texts[lang]) ? lang : fallback][field];
+  return { pl: pick("pl"), nl: pick("nl") };
 }
 
 async function loadPublished(): Promise<Article[]> {
@@ -53,7 +54,7 @@ export async function listArticles(): Promise<Article[]> {
   } catch (error) {
     // De voorbeeldartikelen blijven zichtbaar als de database even niet bereikbaar is.
     console.error("Artikelen laden mislukt", error);
-    return sampleArticles.map((article) => ({ ...article, body: { pl: "", nl: "", en: "" } }));
+    return sampleArticles.map((article) => ({ ...article, body: articleBodies[article.id] }));
   }
 }
 

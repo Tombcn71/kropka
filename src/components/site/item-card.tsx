@@ -59,10 +59,14 @@ export function ItemCard({ item }: { item: Item }) {
 export function EventRow({ event }: { event: EventItem }) {
   const { lang, t } = useI18n();
   return (
-    <li className="relative flex items-center gap-4 rounded-xl border bg-card p-5 hover:border-navy">
-      <Icon name={event.icon} />
+    <li className="relative flex items-center gap-3 rounded-xl border bg-card p-3 hover:border-navy sm:gap-4 sm:p-4">
+      {event.image ? (
+        <Image src={event.image} alt="" width={240} height={180} sizes="8rem" className="size-20 shrink-0 rounded-lg bg-muted object-cover sm:h-24 sm:w-32" />
+      ) : (
+        <Icon name={event.icon} />
+      )}
       <div className="min-w-0 flex-1">
-        <h3 className="text-lg">{localize(event.title, lang)}</h3>
+        <h3 lang={lang} className="text-lg leading-snug hyphens-auto max-sm:text-base">{localize(event.title, lang)}</h3>
         <p className="mt-0.5 text-[13px] font-medium text-muted-foreground">
           {[formatDate(event.date, lang), event.city, event.category && t.categories[event.category]]
             .filter(Boolean)

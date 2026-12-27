@@ -13,6 +13,7 @@ type Props = {
   /** Stap 2 slaat de pakketkeuze over. */
   step?: 1 | 2;
   variant?: "default" | "outline";
+  size?: "default" | "sm";
   className?: string;
   "aria-label"?: string;
   children: ReactNode;

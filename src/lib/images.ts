@@ -26,7 +26,7 @@ export async function readImage(name: string) {
 
 /** Opruimen mag de rest nooit laten mislukken. */
 export async function removeImage(url: string | null | undefined) {
-  if (!url) return;
+  if (!url?.startsWith(route)) return; // Voorbeeldfoto's horen bij de site zelf.
   await del(folder + url.slice(route.length)).catch((error) => console.error("Foto verwijderen mislukt", error));
 }
 

@@ -57,7 +57,6 @@ const pl = {
   website: "Strona internetowa",
   newBadge: "Nowe",
   featuredBadge: "Wyróżnione",
-  adSpace: "PRZESTRZEŃ REKLAMOWA",
   bannerTitle: "Twoja reklama na Kropka.nl",
   bannerText: "Dotrzyj do Polaków mieszkających w Holandii",
   buyAd: "Wykup reklamę",

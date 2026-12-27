@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 
-import { ads as sampleAds } from "@/data/content";
+import { ads as sampleAds, type Item } from "@/data/content";
 import { getI18n } from "@/i18n/server";
 import { getOverview, listOwnAds, listPublished } from "@/lib/ads";
 
@@ -9,10 +9,12 @@ import { AdminPanel } from "./admin-panel";
 import { RefreshWhenExpired } from "./auto-refresh";
 import { ItemCard } from "./item-card";
 
-function AdsGrid({ items }: { items: typeof sampleAds }) {
+const homeAds = 6;
+
+function AdsGrid({ items }: { items: Item[] }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      {items.slice(0, 4).map((item) => <ItemCard key={item.id} item={item} />)}
+      {items.slice(0, homeAds).map((item) => <ItemCard key={item.id} item={item} />)}
     </div>
   );
 }
@@ -20,7 +22,7 @@ function AdsGrid({ items }: { items: typeof sampleAds }) {
 export const LatestAdsFallback = () => <AdsGrid items={sampleAds} />;
 
 export async function LatestAds() {
-  const items = await listPublished("ads", 4);
+  const items = await listPublished("ads", homeAds);
   return (
     <>
       <RefreshWhenExpired items={items} />

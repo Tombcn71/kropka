@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   experimental: { globalNotFound: true },
-  images: { localPatterns: [{ pathname: "/api/foto/*", search: "" }] },
+  images: { localPatterns: [{ pathname: "/api/foto/*", search: "" }, { pathname: "/demo/*", search: "" }] },
   turbopack: {
     rules: {
       "*.css": {
