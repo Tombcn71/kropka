@@ -7,9 +7,9 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/foto
     return null;
   });
   if (!image) return new Response(null, { status: 404 });
-  return new Response(image, {
+  return new Response(image.stream, {
     headers: {
-      "content-type": "image/jpeg",
+      "content-type": image.type,
       "x-content-type-options": "nosniff",
       "cache-control": "public, max-age=300, s-maxage=300",
     },

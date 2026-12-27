@@ -1,37 +1,45 @@
 import "server-only";
 
-import { del, get, put } from "@vercel/blob";
-
-const maxBytes = 3_500_000;
-
-/** De browser stuurt altijd een verkleinde JPEG; al het andere weigeren we, op basis van de inhoud zelf. */
-export async function isAllowedImage(file: unknown): Promise<File | null> {
-  if (!(file instanceof File) || file.size === 0 || file.size > maxBytes) return null;
-  const [a, b, c] = new Uint8Array(await file.slice(0, 3).arrayBuffer());
-  return a === 0xff && b === 0xd8 && c === 0xff ? file : null;
-}
+import { del, get, head, list } from "@vercel/blob";
 
 // De Blob-opslag is privé: de site haalt foto's zelf op via /api/foto.
 const folder = "advertenties/";
 const route = "/api/foto/";
+const validName = /^foto-[\w-]+\.(jpg|png|webp|gif|avif)$/;
 
-/** Geeft het adres terug waarop de site de foto toont. */
-export async function storeImage(file: File) {
-  const { pathname } = await put(`${folder}foto.jpg`, file, {
-    access: "private", addRandomSuffix: true, contentType: "image/jpeg",
-  });
-  return route + pathname.slice(folder.length);
+export const allowedImageTypes = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
+
+/** Klopt het adres dat de browser na het uploaden meestuurt, en bestaat de foto echt? */
+export async function isUploadedImage(url: string) {
+  const name = url.startsWith(route) ? url.slice(route.length) : "";
+  if (!validName.test(name)) return false;
+  const blob = await head(folder + name).catch(() => null);
+  return blob !== null && allowedImageTypes.includes(blob.contentType);
 }
 
 export async function readImage(name: string) {
-  if (!/^[\w-]+\.jpg$/.test(name)) return null;
+  if (!validName.test(name)) return null;
   const result = await get(folder + name, { access: "private", useCache: false });
-  return result?.stream ?? null;
+  if (result?.statusCode !== 200 || !allowedImageTypes.includes(result.blob.contentType)) return null;
+  return { stream: result.stream, type: result.blob.contentType };
 }
 
 /** Opruimen mag de rest nooit laten mislukken. */
-export async function removeImages(urls: (string | null | undefined)[]) {
-  const paths = urls.filter((url) => url != null).map((url) => folder + url.slice(route.length));
-  if (paths.length === 0) return;
-  await del(paths).catch((error) => console.error("Foto verwijderen mislukt", error));
+export async function removeImage(url: string | null | undefined) {
+  if (!url) return;
+  await del(folder + url.slice(route.length)).catch((error) => console.error("Foto verwijderen mislukt", error));
+}
+
+/** Wist alle foto's, ook van advertenties die nooit zijn afgemaakt. */
+export async function removeAllImages() {
+  try {
+    let cursor: string | undefined;
+    do {
+      const page = await list({ prefix: folder, cursor });
+      if (page.blobs.length > 0) await del(page.blobs.map(({ pathname }) => pathname));
+      cursor = page.cursor;
+    } while (cursor);
+  } catch (error) {
+    console.error("Foto's wissen mislukt", error);
+  }
 }

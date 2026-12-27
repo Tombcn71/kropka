@@ -1,6 +1,7 @@
 "use client";
 
 import { CircleAlert } from "lucide-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -16,7 +17,7 @@ import { useI18n } from "@/i18n/client";
 import { localize } from "@/i18n/config";
 import { formatPrice } from "@/i18n/format";
 import { categoriesFor, type DraftForm } from "@/lib/ad-form";
-import { clearDraft, getDraftImage, setDraftImage, startWithPlan, updateDraft, useDraft } from "@/lib/draft-store";
+import { clearDraft, startWithPlan, updateDraft, useDraft } from "@/lib/draft-store";
 import { cn } from "@/lib/utils";
 import { isEmail, isWebUrl, limits } from "@/lib/validate";
 
@@ -48,11 +49,11 @@ function Field({ id, label, error, className, children }: {
 export function PostWizard() {
   const { lang, t } = useI18n();
   const router = useRouter();
-  const { step, plan: planId, form } = useDraft();
+  const { step, plan: planId, form, image } = useDraft();
   const [errors, setErrors] = useState<Errors>({});
   const [accepted, setAccepted] = useState(false);
   const [pending, startTransition] = useTransition();
-  const [image, setImage] = useState(getDraftImage);
+  const [uploading, setUploading] = useState(false);
   const [published, setPublished] = useState<Place>();
   const plan = getPlan(planId);
   const isFirm = plan.place === "firms";
@@ -208,14 +209,12 @@ export function PostWizard() {
             </Field>
             <ImageField
               image={image}
-              onChange={(next) => {
-                setImage(next);
-                setDraftImage(next);
-              }}
+              onChange={(next) => updateDraft({ image: next })}
+              onBusyChange={setUploading}
             />
             <div className="flex gap-2 sm:col-span-2">
               <Button type="button" variant="outline" onClick={() => goTo(1)}>{t.back}</Button>
-              <Button type="submit">{t.next}<Arrow /></Button>
+              <Button type="submit" disabled={uploading}>{t.next}<Arrow /></Button>
             </div>
           </form>
         )}
@@ -239,6 +238,7 @@ export function PostWizard() {
                 </div>
               ))}
             </dl>
+            {image && <Image src={image} alt={form.title} width={640} height={400} className="mt-4 max-h-56 w-auto max-w-full rounded-xl border object-contain" />}
             <p className="mt-4 text-sm text-muted-foreground">{t.simulation}</p>
             <Label className="my-6 flex items-center gap-3">
               <Checkbox checked={accepted} onCheckedChange={setAccepted} />

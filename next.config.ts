@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
-  experimental: { globalNotFound: true, serverActions: { bodySizeLimit: "4mb" } },
+  experimental: { globalNotFound: true },
   images: { localPatterns: [{ pathname: "/api/foto/*", search: "" }] },
   turbopack: {
     rules: {

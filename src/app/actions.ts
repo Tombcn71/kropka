@@ -9,7 +9,7 @@ import { getPlan, plans, type PlanId } from "@/data/plans";
 import { getDb } from "@/db";
 import { ads, contactMessages, newsletterSubscribers } from "@/db/schema";
 import { categoriesFor, type DraftForm } from "@/lib/ad-form";
-import { isAllowedImage, removeImages, storeImage } from "@/lib/images";
+import { isUploadedImage, removeAllImages, removeImage } from "@/lib/images";
 import { ensureOwnerHash, getOwnerHash } from "@/lib/owner";
 import { isEmail, isUuid, isWebUrl, limits } from "@/lib/validate";
 import { isLang } from "@/i18n/config";
@@ -46,7 +46,7 @@ async function guarded<T>(name: string, run: () => Promise<T>): Promise<T | Fail
 const expiryFor = (plan: PlanId) =>
   new Date(Date.now() + (testMinutes === null ? getPlan(plan).days * 86_400_000 : testMinutes * 60_000));
 
-export async function createAd(input: DraftForm & { plan: string; image?: File }): Promise<CreateResult> {
+export async function createAd(input: DraftForm & { plan: string; image?: string }): Promise<CreateResult> {
   const ad = {
     title: text(input?.title), city: text(input?.city), name: text(input?.name),
     email: text(input?.email).toLowerCase(), url: text(input?.url), description: text(input?.desc),
@@ -59,20 +59,17 @@ export async function createAd(input: DraftForm & { plan: string; image?: File }
     fits(ad.email, limits.email) && isEmail(ad.email) && fits(ad.description, limits.desc) &&
     (!ad.url || (ad.url.length <= limits.url && isWebUrl(ad.url)));
   if (!valid) return { ok: false, reason: "invalid" };
-  const image = input.image ? await isAllowedImage(input.image) : undefined;
-  if (image === null) return { ok: false, reason: "image" };
+  const imageUrl = text(input.image) || null;
 
   return guarded<CreateResult>("Advertentie opslaan", async () => {
     if (await isBusy(ads, ad.email)) return { ok: false, reason: "busy" };
     const ownerHash = await ensureOwnerHash();
-    let imageUrl: string | undefined;
-    try {
-      imageUrl = image && (await storeImage(image));
-    } catch (error) {
-      console.error("Foto opslaan mislukt", error);
-      return { ok: false, reason: "image" };
+    if (imageUrl) {
+      // Een foto hoort bij één advertentie; anders zou je met jouw advertentie andermans foto kunnen wissen.
+      const inUse = await getDb().select({ id: ads.id }).from(ads).where(eq(ads.imageUrl, imageUrl)).limit(1);
+      if (inUse.length > 0 || !(await isUploadedImage(imageUrl))) return { ok: false, reason: "image" };
     }
-    const insert = getDb().insert(ads).values({
+    const [row] = await getDb().insert(ads).values({
       ...ad,
       url: ad.url || null,
       plan: plan.id,
@@ -83,10 +80,6 @@ export async function createAd(input: DraftForm & { plan: string; image?: File }
       amountCents: Math.round(plan.price * 100),
       expiresAt: expiryFor(plan.id),
     }).returning({ id: ads.id });
-    const [row] = await insert.catch(async (error) => {
-      await removeImages([imageUrl]);
-      throw error;
-    });
     return { ok: true, payId: plan.price ? row.id : undefined };
   });
 }
@@ -99,7 +92,7 @@ export async function deleteAd(id: string): Promise<ActionResult> {
       .delete(ads)
       .where(and(eq(ads.id, id), eq(ads.ownerHash, owner)))
       .returning({ imageUrl: ads.imageUrl });
-    await removeImages([removed?.imageUrl]);
+    await removeImage(removed?.imageUrl);
     refresh();
     return { ok: true };
   });
@@ -159,12 +152,12 @@ export async function expireNow(id: string): Promise<ActionResult> {
 export async function resetDemo(): Promise<ActionResult> {
   return guarded<ActionResult>("Demo wissen", async () => {
     const db = getDb();
-    const [removed] = await db.batch([
-      db.delete(ads).returning({ imageUrl: ads.imageUrl }),
+    await db.batch([
+      db.delete(ads),
       db.delete(contactMessages),
       db.delete(newsletterSubscribers),
     ]);
-    await removeImages(removed.map(({ imageUrl }) => imageUrl));
+    await removeAllImages();
     refresh();
     return { ok: true };
   });

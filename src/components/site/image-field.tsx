@@ -1,42 +1,48 @@
 "use client";
 
-import { ImagePlus, X } from "lucide-react";
+import { ImagePlus, LoaderCircle, X } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/client";
-import { resizeImage } from "@/lib/resize-image";
+import { uploadImage } from "@/lib/upload-image";
 
-export function ImageField({ image, onChange }: { image?: File; onChange: (image?: File) => void }) {
+type Props = { image?: string; onChange: (image?: string) => void; onBusyChange: (busy: boolean) => void };
+
+/** Kiest een foto en uploadt die meteen; `image` is daarna het adres op de site. */
+export function ImageField({ image, onChange, onBusyChange }: Props) {
   const { t } = useI18n();
   const input = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
-  const preview = useMemo(() => image && URL.createObjectURL(image), [image]);
-  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+  /** Percentage, of `undefined` als er niets bezig is. */
+  const [progress, setProgress] = useState<number>();
+  const busy = progress !== undefined;
 
   async function choose(file?: File) {
     if (!file) return;
-    setBusy(true);
+    setProgress(0);
+    onBusyChange(true);
     try {
-      onChange(await resizeImage(file));
-    } catch {
+      onChange(await uploadImage(file, setProgress));
+    } catch (error) {
+      console.error("Foto uploaden mislukt", error);
       toast.error(t.imageError);
     }
-    setBusy(false);
+    setProgress(undefined);
+    onBusyChange(false);
   }
 
   return (
     <div className="space-y-2 sm:col-span-2">
       <p id="file-label" className="text-sm font-medium">{t.fieldFile}</p>
-      {preview && (
-        <Image src={preview} alt={t.fieldFile} width={640} height={400} unoptimized className="max-h-64 w-auto max-w-full rounded-xl border object-contain" />
+      {image && (
+        <Image src={image} alt={t.fieldFile} width={640} height={400} className="max-h-64 w-auto max-w-full rounded-xl border object-contain" />
       )}
       <input
         ref={input}
         type="file"
-        accept="image/*"
+        accept="image/*,.heic,.heif"
         aria-labelledby="file-label"
         className="hidden"
         onChange={(event) => {
@@ -46,9 +52,10 @@ export function ImageField({ image, onChange }: { image?: File; onChange: (image
       />
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" disabled={busy} aria-describedby="file-note" onClick={() => input.current?.click()}>
-          <ImagePlus aria-hidden />{image ? t.imageReplace : t.imageChoose}
+          {busy ? <LoaderCircle aria-hidden className="animate-spin" /> : <ImagePlus aria-hidden />}
+          {busy ? `${t.imageUploading} ${progress}%` : image ? t.imageReplace : t.imageChoose}
         </Button>
-        {image && (
+        {image && !busy && (
           <Button type="button" variant="outline" onClick={() => onChange(undefined)}><X aria-hidden />{t.remove}</Button>
         )}
       </div>
