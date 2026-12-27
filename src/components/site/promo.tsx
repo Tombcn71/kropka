@@ -32,19 +32,19 @@ async function MainBanner({ item }: { item: Item }) {
   const { lang, t } = await getI18n();
   return (
     <>
-      <div className="relative flex flex-wrap items-center justify-between gap-6">
-        <div className="min-w-0 flex-1 basis-72">
+      <div className="relative flex items-center justify-between gap-4 md:gap-8">
+        <div className="min-w-0 flex-1">
           <Eyebrow>{t.adLabel}</Eyebrow>
           {item.isPending && <Badge variant="outline" className="mt-2">{t.statusPending}</Badge>}
-          <h2 className="mt-2 wrap-anywhere">{localize(item.title, lang)}</h2>
-          <p className="mt-2 mb-5 line-clamp-3 max-w-2xl text-muted-foreground wrap-anywhere">{localize(item.desc, lang)}</p>
+          <h2 className="mt-1 text-xl wrap-anywhere md:text-2xl">{localize(item.title, lang)}</h2>
+          <p className="mt-1 mb-3 line-clamp-2 max-w-2xl text-sm text-muted-foreground wrap-anywhere">{localize(item.desc, lang)}</p>
           <BannerAction item={item} />
         </div>
         {item.image && (
-          <Image src={item.image} alt="" width={970} height={500} sizes="(min-width: 768px) 30rem, 100vw" className="max-h-64 w-full rounded-xl object-cover md:w-[45%]" />
+          <Image src={item.image} alt="" width={970} height={500} sizes="(min-width: 768px) 13rem, 7rem" className="h-28 w-28 shrink-0 rounded-xl object-cover md:h-32 md:w-52" />
         )}
       </div>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-4 text-sm text-muted-foreground">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-3 text-[13px] text-muted-foreground">
         <p><strong className="text-foreground">{t.bannerTitle}.</strong> {t.bannerText}.</p>
         <PlanLink plan="main-banner" variant="outline" size="sm">{t.buyAd}<Arrow /></PlanLink>
       </div>
@@ -64,13 +64,13 @@ async function MainBannerSlot() {
 
 export function Banner() {
   return (
-    <section className="bg-muted py-12">
-      <div className={container}>
+    <div className={container}>
+      <section className="mx-auto max-w-3xl rounded-2xl bg-muted p-4 md:p-5">
         <Suspense fallback={<MainBanner item={demoBanners.main} />}>
           <MainBannerSlot />
         </Suspense>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }
 
