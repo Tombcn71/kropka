@@ -1,7 +1,8 @@
 "use client";
 
 import { CircleAlert } from "lucide-react";
-import { useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { createAd } from "@/app/actions";
@@ -10,17 +11,19 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { getPlan, plans } from "@/data/plans";
+import { getPlan, plans, type Place } from "@/data/plans";
 import { useI18n } from "@/i18n/client";
 import { localize } from "@/i18n/config";
 import { formatPrice } from "@/i18n/format";
-import { formCategories, type DraftForm } from "@/lib/ad-form";
-import { emptyDraft, updateDraft, useDraft } from "@/lib/draft-store";
+import { categoriesFor, type DraftForm } from "@/lib/ad-form";
+import { clearDraft, getDraftImage, setDraftImage, startWithPlan, updateDraft, useDraft } from "@/lib/draft-store";
 import { cn } from "@/lib/utils";
 import { isEmail, isWebUrl, limits } from "@/lib/validate";
 
-import { Arrow, ButtonLink } from "./layout-parts";
+import { ImageField } from "./image-field";
+import { Arrow } from "./layout-parts";
 import { OptionSelect } from "./option-select";
+import { OrderDone } from "./order-done";
 
 type Errors = Partial<Record<keyof DraftForm, string>>;
 
@@ -43,13 +46,28 @@ function Field({ id, label, error, className, children }: {
 
 export function PostWizard() {
   const { lang, t } = useI18n();
+  const router = useRouter();
   const { step, plan: planId, form } = useDraft();
   const [errors, setErrors] = useState<Errors>({});
   const [accepted, setAccepted] = useState(false);
   const [pending, startTransition] = useTransition();
-  const [published, setPublished] = useState(false);
+  const [image, setImage] = useState(getDraftImage);
+  const [published, setPublished] = useState<Place>();
   const plan = getPlan(planId);
+  const isFirm = plan.place === "firms";
+  const categories = categoriesFor(plan);
+  const category = categories.includes(form.category) ? form.category : categories[0];
+  const titleLabel = isFirm ? t.fieldCompany : t.fieldTitle;
   const total = formatPrice(plan.price, lang);
+
+  // Pakketkeuze uit de link (zie PlanLink); daarna weghalen, zodat herladen de keuze niet terugzet.
+  useEffect(() => {
+    const [id, start] = window.location.hash.slice(1).split(":");
+    const linked = plans.find((option) => option.id === id);
+    if (!linked) return;
+    startWithPlan(linked.id, start === "2" ? 2 : 1);
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+  }, []);
 
   const change = (field: Partial<DraftForm>) => updateDraft({ form: { ...form, ...field } });
 
@@ -78,13 +96,17 @@ export function PostWizard() {
       return;
     }
     startTransition(async () => {
-      const result = await createAd({ ...form, plan: planId }).catch(() => ({ ok: false }));
-      if (!result.ok) {
-        toast.error(t.actionError);
+      const result = await createAd({ ...form, category, plan: planId, image }).catch(() => null);
+      if (!result?.ok) {
+        toast.error(result?.reason === "image" ? t.imageError : t.actionError);
         return;
       }
-      updateDraft(emptyDraft);
-      setPublished(true);
+      if (result.payId) {
+        router.push(`/${lang}/betalen?id=${result.payId}`);
+        return;
+      }
+      clearDraft();
+      setPublished(plan.place);
       window.scrollTo(0, 0);
     });
   }
@@ -102,18 +124,7 @@ export function PostWizard() {
     </Field>
   );
 
-  if (published) {
-    return (
-      <div role="status" className="max-w-xl space-y-4 rounded-xl bg-muted p-6">
-        <h2>{t.doneTitle}</h2>
-        <p className="text-muted-foreground">{t.doneText}</p>
-        <div className="flex flex-wrap gap-2">
-          <ButtonLink href={`/${lang}/ogloszenia`}>{t.viewAds}</ButtonLink>
-          <ButtonLink href={`/${lang}/panel`} variant="outline">{t.navAccount}</ButtonLink>
-        </div>
-      </div>
-    );
-  }
+  if (published) return <OrderDone place={published} />;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
@@ -169,18 +180,18 @@ export function PostWizard() {
 
         {step === 2 && (
           <form onSubmit={checkForm} noValidate className="grid gap-5 rounded-xl border p-5 sm:grid-cols-2 md:p-6">
-            {input("title", `${t.fieldTitle} *`, { maxLength: limits.title })}
+            {input("title", `${titleLabel} *`, { maxLength: limits.title })}
             {input("city", `${t.city} *`, { maxLength: limits.city })}
             <Field id="category" label={t.category}>
               <OptionSelect
                 id="category"
-                value={form.category}
+                value={category}
                 onChange={(category) => change({ category })}
                 className="w-full"
-                options={formCategories.map((id) => ({ value: id, label: t.categories[id] }))}
+                options={categories.map((id) => ({ value: id, label: t.categories[id] }))}
               />
             </Field>
-            {input("name", `${t.fieldName} *`, { maxLength: limits.title })}
+            {input("name", `${isFirm ? t.fieldContact : t.fieldName} *`, { maxLength: limits.title })}
             {input("email", `${t.fieldEmail} *`, { type: "email", autoComplete: "email", maxLength: limits.email })}
             {input("url", t.fieldUrl, { type: "url", placeholder: "https://", maxLength: limits.url })}
             <Field id="desc" label={`${t.fieldDesc} *`} error={errors.desc} className="sm:col-span-2">
@@ -194,10 +205,13 @@ export function PostWizard() {
                 aria-describedby={errors.desc ? "desc-error" : undefined}
               />
             </Field>
-            <Field id="file" label={t.fieldFile} className="sm:col-span-2">
-              <Input id="file" type="file" accept="image/*" aria-describedby="file-note" className="py-2" onChange={() => toast(t.fileDemo)} />
-              <p id="file-note" className="text-sm text-muted-foreground">{t.fileNote}</p>
-            </Field>
+            <ImageField
+              image={image}
+              onChange={(next) => {
+                setImage(next);
+                setDraftImage(next);
+              }}
+            />
             <div className="flex gap-2 sm:col-span-2">
               <Button type="button" variant="outline" onClick={() => goTo(1)}>{t.back}</Button>
               <Button type="submit">{t.next}<Arrow /></Button>
@@ -210,10 +224,10 @@ export function PostWizard() {
             <dl className="divide-y rounded-xl border px-5">
               {[
                 [t.plan, localize(plan.name, lang)],
-                [t.fieldTitle, form.title],
-                [t.category, t.categories[form.category]],
+                [titleLabel, form.title],
+                [t.category, t.categories[category]],
                 [t.city, form.city],
-                [t.fieldName, form.name],
+                [isFirm ? t.fieldContact : t.fieldName, form.name],
                 [t.fieldEmail, form.email],
                 [t.period, `${plan.days} ${t.days}`],
                 [t.total, total],
@@ -231,7 +245,7 @@ export function PostWizard() {
             </Label>
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => goTo(2)}>{t.edit}</Button>
-              <Button onClick={publish} disabled={pending}>{plan.price ? t.buyDemo : t.publishFree}</Button>
+              <Button onClick={publish} disabled={pending}>{plan.price ? <>{t.toPayment}<Arrow /></> : t.publishFree}</Button>
             </div>
           </>
         )}

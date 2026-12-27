@@ -13,7 +13,7 @@ import { useI18n } from "@/i18n/client";
 import { localize } from "@/i18n/config";
 import { isEmail, limits } from "@/lib/validate";
 
-export function ContactForm({ item, onSent, onCancel }: { item: Item; onSent: () => void; onCancel: () => void }) {
+export function ContactForm({ item }: { item: Pick<Item, "id" | "title"> }) {
   const { lang, t } = useI18n();
   const id = useId();
   const [error, setError] = useState("");
@@ -21,7 +21,8 @@ export function ContactForm({ item, onSent, onCancel }: { item: Item; onSent: ()
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
     const value = (key: string) => String(data.get(key) ?? "").trim();
     const input = { name: value("name"), email: value("email"), message: value("message") };
     if (!input.name || !input.message || !isEmail(input.email)) {
@@ -35,7 +36,7 @@ export function ContactForm({ item, onSent, onCancel }: { item: Item; onSent: ()
       }).catch(() => ({ ok: false }));
       if (result.ok) {
         toast.success(t.contactSent);
-        onSent();
+        form.reset();
       } else {
         setError(t.actionError);
       }
@@ -46,7 +47,7 @@ export function ContactForm({ item, onSent, onCancel }: { item: Item; onSent: ()
     <form onSubmit={submit} noValidate className="grid gap-4">
       <div className="space-y-2">
         <Label htmlFor={`${id}-name`}>{t.yourName} *</Label>
-        <Input id={`${id}-name`} name="name" autoComplete="name" maxLength={limits.name} autoFocus />
+        <Input id={`${id}-name`} name="name" autoComplete="name" maxLength={limits.name} />
       </div>
       <div className="space-y-2">
         <Label htmlFor={`${id}-email`}>{t.yourEmail} *</Label>
@@ -57,10 +58,7 @@ export function ContactForm({ item, onSent, onCancel }: { item: Item; onSent: ()
         <Textarea id={`${id}-message`} name="message" rows={4} maxLength={limits.message} />
       </div>
       {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={pending}>{t.sendMessage}</Button>
-        <Button type="button" variant="outline" onClick={onCancel}>{t.cancel}</Button>
-      </div>
+      <Button type="submit" disabled={pending}>{t.sendMessage}</Button>
     </form>
   );
 }

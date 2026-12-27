@@ -23,4 +23,14 @@ const store = createBrowserStore<Draft>(
 export const useDraft = store.useValue;
 export const updateDraft = (change: Partial<Draft>) =>
   store.set({ ...store.get(), ...change });
-export const startWithPlan = (plan: PlanId) => updateDraft({ plan, step: 1 });
+export const startWithPlan = (plan: PlanId, step: Draft["step"] = 1) => updateDraft({ plan, step });
+
+// Een bestand past niet in sessionStorage; het blijft bewaard zolang de pagina niet opnieuw laadt.
+let draftImage: File | undefined;
+export const getDraftImage = () => draftImage;
+export const setDraftImage = (image?: File) => { draftImage = image; };
+
+export function clearDraft() {
+  setDraftImage(undefined);
+  updateDraft(emptyDraft);
+}

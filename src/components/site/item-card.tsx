@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import { Badge } from "@/components/ui/badge";
 import type { EventItem, Item } from "@/data/content";
 import { useI18n } from "@/i18n/client";
@@ -8,7 +10,7 @@ import { formatDate } from "@/i18n/format";
 import { cn } from "@/lib/utils";
 
 import { Icon } from "./icon";
-import { ItemDialog } from "./item-dialog";
+import { ItemLink } from "./item-link";
 
 export function ItemCard({ item }: { item: Item }) {
   const { lang, t } = useI18n();
@@ -21,6 +23,9 @@ export function ItemCard({ item }: { item: Item }) {
         item.highlighted && "border-navy",
       )}
     >
+      {item.image && (
+        <Image src={item.image} alt="" width={640} height={360} sizes="(min-width: 640px) 28rem, 100vw" className="mb-4 aspect-video w-full rounded-lg bg-muted object-cover" />
+      )}
       <div className="mb-3 flex items-start justify-between gap-2">
         <Icon name={item.icon} />
         <div className="flex flex-wrap justify-end gap-1">
@@ -44,7 +49,7 @@ export function ItemCard({ item }: { item: Item }) {
       )}
       <p className="mt-2 mb-4 line-clamp-3 text-sm text-muted-foreground wrap-anywhere">{localize(item.desc, lang)}</p>
       <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <ItemDialog item={item} />
+        <ItemLink item={item} />
         {item.price && <span className="text-sm font-bold text-navy tabular-nums">{localize(item.price, lang)}</span>}
       </div>
     </article>
@@ -64,7 +69,7 @@ export function EventRow({ event }: { event: EventItem }) {
             .join(" · ")}
         </p>
       </div>
-      <ItemDialog item={event} compact />
+      <ItemLink item={event} compact />
     </li>
   );
 }

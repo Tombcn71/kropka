@@ -42,11 +42,11 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background">
-      <div className={cn(container, "flex h-20 items-center justify-between gap-4")}>
+      <div className={cn(container, "flex h-20 items-center justify-between gap-3")}>
         <Link href={`/${lang}`} aria-label={`Kropka.nl, ${t.navHome}`} className="shrink-0">
           <Logo className="w-32 md:w-36" />
         </Link>
-        <nav aria-label={t.menu} className="hidden gap-4 text-sm font-semibold whitespace-nowrap xl:flex">
+        <nav aria-label={t.menu} className="hidden gap-3 text-sm font-semibold whitespace-nowrap xl:flex">
           {barItems.map((item) =>
             navLink(item, "border-b-2 border-transparent py-1 hover:text-navy", "border-brand-orange text-navy"),
           )}
@@ -57,8 +57,9 @@ export function Header() {
             <Plus aria-hidden />
             <span className="max-sm:sr-only">{t.postAd}</span>
           </ButtonLink>
-          <ButtonLink href={`/${lang}/panel`} variant="outline" size="icon" aria-label={t.navAccount} title={t.navAccount} className="hidden xl:inline-flex">
+          <ButtonLink href={`/${lang}/panel`} variant="outline" className="max-sm:w-11 max-sm:px-0">
             <UserRound aria-hidden />
+            <span className="max-sm:sr-only">{t.login}</span>
           </ButtonLink>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger render={<Button variant="outline" size="icon" className="xl:hidden" aria-label={t.menu} />}>

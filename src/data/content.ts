@@ -2,6 +2,9 @@ import type { IconName } from "@/components/site/icon";
 import type { Localized } from "@/i18n/config";
 import type { CategoryId } from "@/i18n/pl";
 
+/** De rubrieken met detailpagina's; de naam is ook het pad in de URL. */
+export type Section = "ogloszenia" | "firmy" | "organizacje" | "szkoly" | "blog" | "wydarzenia";
+
 /** Eén vermelding op de site: advertentie, bedrijf, school, artikel of evenement. */
 export type Item = {
   id: string;
@@ -15,6 +18,9 @@ export type Item = {
   price?: Localized;
   name?: string;
   url?: string;
+  image?: string;
+  /** Alleen nodig bij publicaties uit de database; zie `sectionOf`. */
+  section?: Section;
   isNew?: boolean;
   /** Wacht nog op controle; alleen zichtbaar voor de plaatser. */
   isPending?: boolean;
@@ -72,3 +78,21 @@ export const events: EventItem[] = [
   { id: "event-concert", icon: "music", category: "entertainment", city: "Eindhoven", date: "2027-02-13", desc: eventNote, title: text("Koncert polskiej muzyki", "Concert met Poolse muziek", "Polish music concert") },
   { id: "event-christmas", icon: "tree", category: "culture", city: "Amsterdam", date: "2027-12-04", desc: eventNote, title: text("Jarmark świąteczny Polonii", "Poolse kerstmarkt", "Polish Christmas market") },
 ];
+
+export const samples: Record<Section, Item[]> = {
+  ogloszenia: ads,
+  firmy: firms,
+  organizacje: organisations,
+  szkoly: schools,
+  blog: articles,
+  wydarzenia: events,
+};
+
+const sectionByPrefix: Record<string, Section> = {
+  ad: "ogloszenia", firm: "firmy", org: "organizacje", school: "szkoly", article: "blog", event: "wydarzenia",
+};
+
+const sectionOf = (item: Item) => item.section ?? sectionByPrefix[item.id.split("-")[0]];
+
+/** Pad van de detailpagina, zonder taal. */
+export const itemPath = (item: Item) => `/${sectionOf(item)}/${item.id}`;

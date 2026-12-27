@@ -1,19 +1,23 @@
 "use server";
 
-import { and, count, eq, gt, sql } from "drizzle-orm";
+import { and, count, eq, gt, inArray, ne, sql } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { refresh } from "next/cache";
 
-import { getPlan, plans } from "@/data/plans";
+import { getPlan, plans, type PlanId } from "@/data/plans";
 import { getDb } from "@/db";
 import { ads, contactMessages, newsletterSubscribers } from "@/db/schema";
-import { formCategories, type DraftForm } from "@/lib/ad-form";
+import { categoriesFor, type DraftForm } from "@/lib/ad-form";
+import { isAllowedImage, removeImage, storeImage } from "@/lib/images";
 import { ensureOwnerHash, getOwnerHash } from "@/lib/owner";
-import { isEmail, isWebUrl, limits } from "@/lib/validate";
+import { isEmail, isUuid, isWebUrl, limits } from "@/lib/validate";
 import { isLang } from "@/i18n/config";
 
 // Serveracties zijn openbaar aan te roepen: vertrouw nooit de invoer.
-export type ActionResult = { ok: true } | { ok: false; reason: "invalid" | "busy" | "error" };
+type Failure = { ok: false; reason: "invalid" | "busy" | "image" | "error" };
+export type ActionResult = { ok: true } | Failure;
+/** `payId` is gevuld als er nog betaald moet worden. */
+export type CreateResult = { ok: true; payId?: string } | Failure;
 
 const maxPerHour = 100;
 const maxPerEmailPerHour = 5;
@@ -29,7 +33,7 @@ async function isBusy(table: PgTable & { email: PgColumn; createdAt: PgColumn },
   return row.total >= maxPerHour || row.same >= maxPerEmailPerHour;
 }
 
-async function guarded(name: string, run: () => Promise<ActionResult>): Promise<ActionResult> {
+async function guarded<T>(name: string, run: () => Promise<T>): Promise<T | Failure> {
   try {
     return await run();
   } catch (error) {
@@ -38,39 +42,96 @@ async function guarded(name: string, run: () => Promise<ActionResult>): Promise<
   }
 }
 
-export async function createAd(input: DraftForm & { plan: string }): Promise<ActionResult> {
+const expiryFor = (plan: PlanId) => new Date(Date.now() + getPlan(plan).days * 86_400_000);
+
+export async function createAd(input: DraftForm & { plan: string; image?: File }): Promise<CreateResult> {
   const ad = {
     title: text(input?.title), city: text(input?.city), name: text(input?.name),
     email: text(input?.email).toLowerCase(), url: text(input?.url), description: text(input?.desc),
   };
   const plan = plans.find(({ id }) => id === input?.plan);
-  const category = formCategories.find((id) => id === input?.category);
+  const category = plan && categoriesFor(plan).find((id) => id === input?.category);
   const valid =
     plan && category &&
     fits(ad.title, limits.title) && fits(ad.city, limits.city) && fits(ad.name, limits.name) &&
     fits(ad.email, limits.email) && isEmail(ad.email) && fits(ad.description, limits.desc) &&
     (!ad.url || (ad.url.length <= limits.url && isWebUrl(ad.url)));
   if (!valid) return { ok: false, reason: "invalid" };
+  const image = input.image ? await isAllowedImage(input.image) : undefined;
+  if (image === null) return { ok: false, reason: "image" };
 
-  return guarded("Advertentie opslaan", async () => {
+  return guarded<CreateResult>("Advertentie opslaan", async () => {
     if (await isBusy(ads, ad.email)) return { ok: false, reason: "busy" };
-    await getDb().insert(ads).values({
+    const ownerHash = await ensureOwnerHash();
+    let imageUrl: string | undefined;
+    try {
+      imageUrl = image && (await storeImage(image));
+    } catch (error) {
+      console.error("Foto opslaan mislukt", error);
+      return { ok: false, reason: "image" };
+    }
+    const insert = getDb().insert(ads).values({
       ...ad,
       url: ad.url || null,
       plan: plan.id,
       category,
-      ownerHash: await ensureOwnerHash(),
-      expiresAt: new Date(Date.now() + getPlan(plan.id).days * 86_400_000),
+      imageUrl,
+      ownerHash,
+      payment: plan.price ? "open" : "free",
+      amountCents: Math.round(plan.price * 100),
+      expiresAt: expiryFor(plan.id),
+    }).returning({ id: ads.id });
+    const [row] = await insert.catch(async (error) => {
+      await removeImage(imageUrl);
+      throw error;
     });
-    return { ok: true };
+    return { ok: true, payId: plan.price ? row.id : undefined };
   });
 }
 
 export async function deleteAd(id: string): Promise<ActionResult> {
   const owner = await getOwnerHash();
-  if (!owner || !/^[0-9a-f-]{36}$/.test(text(id))) return { ok: false, reason: "invalid" };
-  return guarded("Advertentie verwijderen", async () => {
-    await getDb().delete(ads).where(and(eq(ads.id, id), eq(ads.ownerHash, owner)));
+  if (!owner || !isUuid(text(id))) return { ok: false, reason: "invalid" };
+  return guarded<ActionResult>("Advertentie verwijderen", async () => {
+    const [removed] = await getDb()
+      .delete(ads)
+      .where(and(eq(ads.id, id), eq(ads.ownerHash, owner)))
+      .returning({ imageUrl: ads.imageUrl });
+    await removeImage(removed?.imageUrl);
+    refresh();
+    return { ok: true };
+  });
+}
+
+/** Nagebootste betaling: hier komt straks de echte controle bij Mollie. */
+export async function payDemo(id: string): Promise<ActionResult> {
+  const owner = await getOwnerHash();
+  if (!owner || !isUuid(text(id))) return { ok: false, reason: "invalid" };
+  return guarded<ActionResult>("Testbetaling", async () => {
+    await getDb()
+      .update(ads)
+      .set({ payment: "paid", paidAt: new Date() })
+      .where(and(eq(ads.id, id), eq(ads.ownerHash, owner), eq(ads.payment, "open")));
+    refresh();
+    return { ok: true };
+  });
+}
+
+/**
+ * Goedkeuren of afwijzen door de beheerder.
+ * LET OP: zolang er geen login is, kan iedereen die de beheerpagina kent dit. Eerst afschermen voor de echte lancering.
+ */
+export async function reviewAd(id: string, status: "approved" | "rejected"): Promise<ActionResult> {
+  if (!isUuid(text(id)) || !["approved", "rejected"].includes(status)) return { ok: false, reason: "invalid" };
+  return guarded<ActionResult>("Beoordelen", async () => {
+    const db = getDb();
+    const [ad] = await db.select({ plan: ads.plan }).from(ads).where(and(eq(ads.id, id), ne(ads.payment, "open")));
+    if (!ad) return { ok: false, reason: "invalid" };
+    // De looptijd begint pas bij goedkeuring, zodat niemand betaalde dagen verliest.
+    await db
+      .update(ads)
+      .set(status === "approved" ? { status, expiresAt: expiryFor(ad.plan) } : { status })
+      .where(and(eq(ads.id, id), inArray(ads.status, status === "approved" ? ["pending", "rejected"] : ["pending", "approved"])));
     refresh();
     return { ok: true };
   });
@@ -80,7 +141,7 @@ export async function subscribe(input: { email: string; lang: string }): Promise
   const email = text(input?.email).toLowerCase();
   const lang = input?.lang;
   if (!isEmail(email) || !fits(email, limits.email) || !isLang(lang)) return { ok: false, reason: "invalid" };
-  return guarded("Nieuwsbrief", async () => {
+  return guarded<ActionResult>("Nieuwsbrief", async () => {
     if (await isBusy(newsletterSubscribers, email)) return { ok: false, reason: "busy" };
     // Bestaat het adres al, dan geven we hetzelfde antwoord: zo lekt niet wie er is aangemeld.
     await getDb().insert(newsletterSubscribers).values({ email, lang }).onConflictDoNothing();
@@ -103,7 +164,7 @@ export async function sendContact(input: ContactInput): Promise<ActionResult> {
     fits(itemId, 60) && fits(itemTitle, 200) && fits(name, limits.name) && isEmail(email) &&
     fits(email, limits.email) && fits(message, limits.message) && isLang(lang);
   if (!valid) return { ok: false, reason: "invalid" };
-  return guarded("Contactbericht", async () => {
+  return guarded<ActionResult>("Contactbericht", async () => {
     if (await isBusy(contactMessages, email)) return { ok: false, reason: "busy" };
     await getDb().insert(contactMessages).values({ itemId, itemTitle, name, email, message, lang });
     return { ok: true };

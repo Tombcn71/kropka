@@ -1,24 +1,103 @@
-import { getI18n } from "@/i18n/server";
+import Image from "next/image";
+import { Suspense } from "react";
 
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import type { Item } from "@/data/content";
+import { localize } from "@/i18n/config";
+import { getI18n } from "@/i18n/server";
+import { listPublished } from "@/lib/ads";
+import { isWebUrl } from "@/lib/validate";
+
+import { ItemLink } from "./item-link";
 import { Arrow, ButtonLink, container, Eyebrow } from "./layout-parts";
 import { NewsletterForm } from "./newsletter-form";
 import { PlanLink } from "./plan-link";
 
-export async function Banner() {
+/** Knop van een geplaatste banner: naar de website, of anders naar de details. */
+async function BannerAction({ item }: { item: Item }) {
   const { t } = await getI18n();
+  return item.url && isWebUrl(item.url) ? (
+    <a href={item.url} target="_blank" rel="noopener noreferrer sponsored" className={buttonVariants({ variant: "outline" })}>
+      {t.website}<Arrow />
+    </a>
+  ) : (
+    <ItemLink item={item} />
+  );
+}
+
+async function MainBannerSlot() {
+  const { lang, t } = await getI18n();
+  const [item] = await listPublished("main", 1);
+  if (!item) return <FreeMainBanner />;
+  return (
+    <div className="relative flex flex-wrap items-center justify-between gap-6">
+      <div className="min-w-0 flex-1 basis-72">
+        <Eyebrow>{t.adLabel}</Eyebrow>
+        {item.isPending && <Badge variant="outline" className="mt-2">{t.statusPending}</Badge>}
+        <h2 className="mt-2 wrap-anywhere">{localize(item.title, lang)}</h2>
+        <p className="mt-2 mb-5 line-clamp-3 max-w-2xl text-muted-foreground wrap-anywhere">{localize(item.desc, lang)}</p>
+        <BannerAction item={item} />
+      </div>
+      {item.image && (
+        <Image src={item.image} alt="" width={970} height={500} sizes="(min-width: 768px) 30rem, 100vw" className="max-h-64 w-full rounded-xl object-cover md:w-[45%]" />
+      )}
+    </div>
+  );
+}
+
+async function FreeMainBanner() {
+  const { t } = await getI18n();
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-6">
+      <div>
+        <Eyebrow>{t.adSpace} • 970 × 250</Eyebrow>
+        <h2 className="mt-2">{t.bannerTitle}</h2>
+        <p className="mt-2 text-muted-foreground">{t.bannerText}</p>
+      </div>
+      <PlanLink plan="main-banner">{t.buyAd}<Arrow /></PlanLink>
+    </div>
+  );
+}
+
+export function Banner() {
   return (
     <section className="bg-muted py-12">
       <div className={container}>
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <Eyebrow>{t.adSpace} • 970 × 250</Eyebrow>
-            <h2 className="mt-2">{t.bannerTitle}</h2>
-            <p className="mt-2 text-muted-foreground">{t.bannerText}</p>
-          </div>
-          <PlanLink plan="main-banner">{t.buyAd}<Arrow /></PlanLink>
-        </div>
+        <Suspense fallback={<FreeMainBanner />}>
+          <MainBannerSlot />
+        </Suspense>
       </div>
     </section>
+  );
+}
+
+async function SideBannerSlot() {
+  const { lang, t } = await getI18n();
+  const [item] = await listPublished("side", 1);
+  if (!item) return <FreeSideBanner />;
+  return (
+    <>
+      <p className="text-[13px] font-medium text-muted-foreground">{t.adLabel}</p>
+      {item.isPending && <Badge variant="outline" className="mt-2">{t.statusPending}</Badge>}
+      {item.image && (
+        <Image src={item.image} alt="" width={300} height={250} sizes="18rem" className="my-3 max-h-60 w-full rounded-lg object-cover" />
+      )}
+      <h2 className="mt-1 text-lg wrap-anywhere">{localize(item.title, lang)}</h2>
+      <p className="mt-2 mb-4 line-clamp-4 text-sm text-muted-foreground wrap-anywhere">{localize(item.desc, lang)}</p>
+      <BannerAction item={item} />
+    </>
+  );
+}
+
+async function FreeSideBanner() {
+  const { t } = await getI18n();
+  return (
+    <>
+      <p className="text-[13px] font-medium text-muted-foreground">{t.adLabel} • 300 × 250</p>
+      <h2 className="mt-1 mb-4 text-lg">{t.sideAd}</h2>
+      <PlanLink plan="side-banner" variant="outline">{t.reserve}</PlanLink>
+    </>
   );
 }
 
@@ -31,10 +110,10 @@ export async function Sidebar() {
         <p className="mt-2 text-sm text-muted-foreground">{t.promoText}</p>
         <ButtonLink href={`/${lang}/cennik`} variant="outline" className="mt-4 w-full">{t.viewPricing}</ButtonLink>
       </section>
-      <section className="flex min-h-56 flex-col items-center justify-center rounded-xl bg-muted p-5 text-center">
-        <p className="text-[13px] font-medium text-muted-foreground">{t.adLabel} • 300 × 250</p>
-        <h2 className="mt-1 mb-4 text-lg">{t.sideAd}</h2>
-        <PlanLink plan="side-banner" variant="outline">{t.reserve}</PlanLink>
+      <section className="relative flex min-h-56 flex-col items-center justify-center rounded-xl bg-muted p-5 text-center">
+        <Suspense fallback={<FreeSideBanner />}>
+          <SideBannerSlot />
+        </Suspense>
       </section>
       <section className="rounded-xl border p-5">
         <h2 className="text-lg">{t.newsletter}</h2>

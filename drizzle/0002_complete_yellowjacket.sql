@@ -1,0 +1,1 @@
+ALTER TABLE "ads" ADD COLUMN "image_url" text;

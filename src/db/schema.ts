@@ -1,10 +1,12 @@
-import { index, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 import type { PlanId } from "@/data/plans";
 import type { Lang } from "@/i18n/config";
 import type { CategoryId } from "@/i18n/pl";
 
 export const adStatus = pgEnum("ad_status", ["pending", "approved", "rejected"]);
+
+export const paymentStatus = pgEnum("payment_status", ["free", "open", "paid"]);
 
 const id = uuid("id").primaryKey().defaultRandom();
 const createdAt = timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
@@ -16,6 +18,9 @@ export const ads = pgTable(
     /** Hash van de sleutel in de cookie van de plaatser. */
     ownerHash: text("owner_hash").notNull(),
     status: adStatus("status").notNull().default("pending"),
+    payment: paymentStatus("payment").notNull().default("free"),
+    amountCents: integer("amount_cents").notNull().default(0),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
     plan: text("plan").$type<PlanId>().notNull(),
     category: text("category").$type<CategoryId>().notNull(),
     title: text("title").notNull(),
@@ -24,6 +29,7 @@ export const ads = pgTable(
     name: text("name").notNull(),
     email: text("email").notNull(),
     url: text("url"),
+    imageUrl: text("image_url"),
     createdAt,
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   },

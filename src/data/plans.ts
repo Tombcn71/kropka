@@ -8,8 +8,12 @@ export type PlanId =
   | "main-banner"
   | "business";
 
+/** Waar een publicatie op de site verschijnt. */
+export type Place = "ads" | "firms" | "side" | "main";
+
 export type Plan = {
   id: PlanId;
+  place: Place;
   price: number;
   days: number;
   highlighted: boolean;
@@ -25,6 +29,7 @@ const company = { pl: "Firma", nl: "Bedrijf", en: "Business" };
 export const plans: Plan[] = [
   {
     id: "standard",
+    place: "ads",
     price: 0,
     days: 14,
     highlighted: false,
@@ -34,6 +39,7 @@ export const plans: Plan[] = [
   },
   {
     id: "featured",
+    place: "ads",
     price: 9.9,
     days: 30,
     highlighted: true,
@@ -43,6 +49,7 @@ export const plans: Plan[] = [
   },
   {
     id: "premium",
+    place: "ads",
     price: 24.9,
     days: 30,
     highlighted: true,
@@ -52,6 +59,7 @@ export const plans: Plan[] = [
   },
   {
     id: "side-banner",
+    place: "side",
     price: 49,
     days: 30,
     highlighted: true,
@@ -61,6 +69,7 @@ export const plans: Plan[] = [
   },
   {
     id: "main-banner",
+    place: "main",
     price: 129,
     days: 30,
     highlighted: true,
@@ -70,6 +79,7 @@ export const plans: Plan[] = [
   },
   {
     id: "business",
+    place: "firms",
     price: 79,
     days: 365,
     highlighted: true,

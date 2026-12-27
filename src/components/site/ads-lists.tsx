@@ -2,15 +2,11 @@ import { connection } from "next/server";
 
 import { ads as sampleAds } from "@/data/content";
 import { getI18n } from "@/i18n/server";
-import { listAds, listOwnAds } from "@/lib/ads";
+import { getOverview, listOwnAds, listPublished } from "@/lib/ads";
 
 import { AccountPanel } from "./account-panel";
-import { Directory } from "./directory";
+import { AdminPanel } from "./admin-panel";
 import { ItemCard } from "./item-card";
-
-export async function AdsDirectory() {
-  return <Directory items={[...(await listAds()), ...sampleAds]} />;
-}
 
 function AdsGrid({ items }: { items: typeof sampleAds }) {
   return (
@@ -23,7 +19,7 @@ function AdsGrid({ items }: { items: typeof sampleAds }) {
 export const LatestAdsFallback = () => <AdsGrid items={sampleAds} />;
 
 export async function LatestAds() {
-  return <AdsGrid items={[...(await listAds(4)), ...sampleAds]} />;
+  return <AdsGrid items={[...(await listPublished("ads", 4)), ...sampleAds]} />;
 }
 
 export async function OwnAds() {
@@ -34,4 +30,14 @@ export async function OwnAds() {
     return null;
   });
   return ads ? <AccountPanel ads={ads} /> : <p role="alert">{t.actionError}</p>;
+}
+
+export async function AdminOverview() {
+  await connection();
+  const { t } = await getI18n();
+  const overview = await getOverview().catch((error) => {
+    console.error("Beheeroverzicht laden mislukt", error);
+    return null;
+  });
+  return overview ? <AdminPanel {...overview} /> : <p role="alert">{t.actionError}</p>;
 }

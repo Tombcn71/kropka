@@ -1,40 +1,68 @@
 import "server-only";
 
-import { and, desc, eq, gt, ne, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray, ne, or, sql } from "drizzle-orm";
 import { connection } from "next/server";
+import { cache } from "react";
 
 import type { Item } from "@/data/content";
-import { getPlan } from "@/data/plans";
+import { getPlan, plans, type Place } from "@/data/plans";
 import { getDb } from "@/db";
-import { ads } from "@/db/schema";
+import { ads, contactMessages, newsletterSubscribers } from "@/db/schema";
 
 import { getOwnerHash } from "./owner";
+import { isUuid } from "./validate";
 
-/** Goedgekeurde advertenties, plus de eigen advertenties die nog worden gecontroleerd. */
-export async function listAds(limit = 200): Promise<Item[]> {
-  await connection(); // Niet tijdens het vooraf laden van pagina's, alleen bij een echt bezoek.
+const itemColumns = {
+  id: ads.id, title: ads.title, desc: ads.description, category: ads.category, city: ads.city,
+  name: ads.name, url: ads.url, image: ads.imageUrl, plan: ads.plan, status: ads.status,
+};
+
+/** Betaald (of gratis), niet verlopen, en goedgekeurd of van de bezoeker zelf. */
+async function isVisible() {
   const owner = await getOwnerHash();
   const approved = eq(ads.status, "approved");
-  const visible = owner ? or(approved, and(eq(ads.ownerHash, owner), ne(ads.status, "rejected"))) : approved;
+  return and(
+    ne(ads.payment, "open"),
+    gt(ads.expiresAt, sql`now()`),
+    owner ? or(approved, and(eq(ads.ownerHash, owner), ne(ads.status, "rejected"))) : approved,
+  );
+}
+
+type ItemRow = Pick<typeof ads.$inferSelect, "id" | "title" | "category" | "city" | "name" | "url" | "plan" | "status"> &
+  { desc: string; image: string | null };
+
+function toItem({ plan: planId, status, url, image, ...row }: ItemRow): Item {
+  const plan = getPlan(planId);
+  return {
+    ...row,
+    url: url ?? undefined,
+    image: image ?? undefined,
+    icon: plan.place === "firms" ? "building" : "pin",
+    section: plan.place === "firms" ? "firmy" : "ogloszenia",
+    isNew: true,
+    isPending: status === "pending",
+    isUserAd: true,
+    highlighted: plan.highlighted,
+  };
+}
+
+/** Goedgekeurde publicaties voor deze plek, plus de eigen publicaties die nog worden gecontroleerd. */
+export async function listPublished(place: Place, limit = 200): Promise<Item[]> {
+  await connection(); // Niet tijdens het vooraf laden van pagina's, alleen bij een echt bezoek.
+  const visible = await isVisible();
+  const inPlace = plans.filter((plan) => plan.place === place).map(({ id }) => id);
+  // Banners wisselen elkaar af, zodat elke adverteerder even vaak te zien is.
+  const order = place === "side" || place === "main"
+    ? [sql`${ads.status} = 'approved'`, sql`random()`]
+    : [sql`${ads.plan} = 'standard'`, desc(ads.createdAt)];
   try {
     const rows = await getDb()
-      .select({
-        id: ads.id, title: ads.title, desc: ads.description, category: ads.category,
-        city: ads.city, name: ads.name, url: ads.url, plan: ads.plan, status: ads.status,
-      })
+      .select(itemColumns)
       .from(ads)
-      .where(and(gt(ads.expiresAt, sql`now()`), visible))
-      .orderBy(sql`${ads.plan} = 'standard'`, desc(ads.createdAt))
+      .where(and(inArray(ads.plan, inPlace), visible))
+      .orderBy(...order)
       .limit(limit);
-    return rows.map(({ plan, status, url, ...row }) => ({
-      ...row,
-      url: url ?? undefined,
-      icon: "pin",
-      isNew: true,
-      isPending: status === "pending",
-      isUserAd: true,
-      highlighted: getPlan(plan).highlighted,
-    }));
+    return rows.map(toItem);
   } catch (error) {
     // De voorbeeldadvertenties blijven zichtbaar als de database even niet bereikbaar is.
     console.error("Advertenties laden mislukt", error);
@@ -42,13 +70,23 @@ export async function listAds(limit = 200): Promise<Item[]> {
   }
 }
 
+/** Eén publicatie voor de detailpagina; één query per bezoek, ook al vragen titel en pagina er allebei om. */
+export const getPublished = cache(async (id: string): Promise<Item | null> => {
+  if (!isUuid(id)) return null;
+  await connection();
+  const [row] = await getDb().select(itemColumns).from(ads).where(and(eq(ads.id, id), await isVisible()));
+  return row ? toItem(row) : null;
+});
+
 export async function listOwnAds() {
   const owner = await getOwnerHash();
   if (!owner) return [];
   return getDb()
     .select({
       id: ads.id, title: ads.title, category: ads.category, city: ads.city, plan: ads.plan,
-      status: ads.status, isActive: sql<boolean>`${ads.status} = 'approved' and ${ads.expiresAt} > now()`,
+      status: ads.status, payment: ads.payment, amountCents: ads.amountCents, isActive: sql<boolean>`${ads.status} = 'approved' and ${ads.expiresAt} > now()`,
+      /** Heeft een detailpagina die de eigenaar kan openen. */
+      isVisible: sql<boolean>`${ads.status} <> 'rejected' and ${ads.payment} <> 'open' and ${ads.expiresAt} > now()`,
     })
     .from(ads)
     .where(eq(ads.ownerHash, owner))
@@ -56,3 +94,46 @@ export async function listOwnAds() {
 }
 
 export type OwnAd = Awaited<ReturnType<typeof listOwnAds>>[number];
+
+/** De eigen bestelling voor het betaalscherm; zonder id (na een taalwissel) de laatste. */
+export async function getOwnOrder(id?: string | string[]) {
+  const owner = await getOwnerHash();
+  if (!owner || (id !== undefined && (typeof id !== "string" || !isUuid(id)))) return null;
+  const [order] = await getDb()
+    .select({ id: ads.id, title: ads.title, plan: ads.plan, payment: ads.payment, amountCents: ads.amountCents })
+    .from(ads)
+    .where(and(id ? eq(ads.id, id) : ne(ads.payment, "free"), eq(ads.ownerHash, owner)))
+    .orderBy(desc(ads.createdAt))
+    .limit(1);
+  return order ?? null;
+}
+
+const maskEmail = (email: string) => email.replace(/^(.).*@/, "$1•••@");
+
+/**
+ * Alles voor de beheerder. De pagina heeft nog geen login en is dus openbaar:
+ * e-mailadressen gaan daarom alleen afgeschermd mee en berichten alleen als aantal.
+ */
+export async function getOverview() {
+  const db = getDb();
+  const [rows, [subscribers], [messages]] = await Promise.all([
+    db
+      .select({
+        id: ads.id, title: ads.title, desc: ads.description, city: ads.city, name: ads.name, email: ads.email,
+        category: ads.category, plan: ads.plan, image: ads.imageUrl, status: ads.status, payment: ads.payment, amountCents: ads.amountCents,
+        date: sql<string>`to_char(${ads.createdAt} at time zone 'Europe/Amsterdam', 'YYYY-MM-DD')`,
+      })
+      .from(ads)
+      .orderBy(desc(ads.createdAt))
+      .limit(500),
+    db.select({ total: count() }).from(newsletterSubscribers),
+    db.select({ total: count() }).from(contactMessages),
+  ]);
+  return {
+    ads: rows.map((row) => ({ ...row, email: maskEmail(row.email) })),
+    subscribers: subscribers.total,
+    messages: messages.total,
+  };
+}
+
+export type Overview = Awaited<ReturnType<typeof getOverview>>;

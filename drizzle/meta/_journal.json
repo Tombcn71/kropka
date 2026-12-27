@@ -8,6 +8,20 @@
       "when": 1798385358139,
       "tag": "0000_romantic_captain_flint",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798386071278,
+      "tag": "0001_flimsy_pestilence",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798386789571,
+      "tag": "0002_complete_yellowjacket",
+      "breakpoints": true
     }
   ]
 }
