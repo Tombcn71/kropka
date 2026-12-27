@@ -193,6 +193,11 @@ const en: Dictionary = {
   imageError: "The photo could not be added. Try another JPG or PNG.",
   notFoundTitle: "Page not found",
   notFoundText: "This ad does not exist or is no longer online.",
+  reset: "Reset demo",
+  resetTitle: "Clear all data?",
+  resetText: "This removes all posted ads, businesses, banners, photos, messages and newsletter addresses from everyone. The sample content stays. This cannot be undone.",
+  resetConfirm: "Clear everything",
+  resetDone: "The demo is empty again",
   weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
   categories: {
     construction: "Construction",

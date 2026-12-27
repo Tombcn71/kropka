@@ -30,7 +30,8 @@ export async function readImage(name: string) {
 }
 
 /** Opruimen mag de rest nooit laten mislukken. */
-export async function removeImage(url: string | null | undefined) {
-  if (!url) return;
-  await del(folder + url.slice(route.length)).catch((error) => console.error("Foto verwijderen mislukt", error));
+export async function removeImages(urls: (string | null | undefined)[]) {
+  const paths = urls.filter((url) => url != null).map((url) => folder + url.slice(route.length));
+  if (paths.length === 0) return;
+  await del(paths).catch((error) => console.error("Foto verwijderen mislukt", error));
 }

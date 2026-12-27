@@ -193,6 +193,11 @@ const nl: Dictionary = {
   imageError: "De foto kon niet worden toegevoegd. Probeer een andere JPG of PNG.",
   notFoundTitle: "Pagina niet gevonden",
   notFoundText: "Deze advertentie bestaat niet of staat niet meer online.",
+  reset: "Demo resetten",
+  resetTitle: "Alle gegevens wissen?",
+  resetText: "Je verwijdert alle geplaatste advertenties, bedrijven, banners, foto's, berichten en nieuwsbriefadressen van iedereen. De voorbeeldinhoud blijft staan. Dit kun je niet ongedaan maken.",
+  resetConfirm: "Alles wissen",
+  resetDone: "De demo is weer leeg",
   weekdays: ["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"],
   categories: {
     construction: "Bouw",

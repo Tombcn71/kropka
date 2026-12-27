@@ -8,7 +8,7 @@ import { getPlan, plans, type PlanId } from "@/data/plans";
 import { getDb } from "@/db";
 import { ads, contactMessages, newsletterSubscribers } from "@/db/schema";
 import { categoriesFor, type DraftForm } from "@/lib/ad-form";
-import { isAllowedImage, removeImage, storeImage } from "@/lib/images";
+import { isAllowedImage, removeImages, storeImage } from "@/lib/images";
 import { ensureOwnerHash, getOwnerHash } from "@/lib/owner";
 import { isEmail, isUuid, isWebUrl, limits } from "@/lib/validate";
 import { isLang } from "@/i18n/config";
@@ -82,7 +82,7 @@ export async function createAd(input: DraftForm & { plan: string; image?: File }
       expiresAt: expiryFor(plan.id),
     }).returning({ id: ads.id });
     const [row] = await insert.catch(async (error) => {
-      await removeImage(imageUrl);
+      await removeImages([imageUrl]);
       throw error;
     });
     return { ok: true, payId: plan.price ? row.id : undefined };
@@ -97,7 +97,7 @@ export async function deleteAd(id: string): Promise<ActionResult> {
       .delete(ads)
       .where(and(eq(ads.id, id), eq(ads.ownerHash, owner)))
       .returning({ imageUrl: ads.imageUrl });
-    await removeImage(removed?.imageUrl);
+    await removeImages([removed?.imageUrl]);
     refresh();
     return { ok: true };
   });
@@ -132,6 +132,24 @@ export async function reviewAd(id: string, status: "approved" | "rejected"): Pro
       .update(ads)
       .set(status === "approved" ? { status, expiresAt: expiryFor(ad.plan) } : { status })
       .where(and(eq(ads.id, id), inArray(ads.status, status === "approved" ? ["pending", "rejected"] : ["pending", "approved"])));
+    refresh();
+    return { ok: true };
+  });
+}
+
+/**
+ * Wist alle demogegevens: publicaties met foto's, contactberichten en nieuwsbriefadressen.
+ * LET OP: iedereen die de beheerpagina kent kan dit. Verwijderen voor de echte lancering.
+ */
+export async function resetDemo(): Promise<ActionResult> {
+  return guarded<ActionResult>("Demo wissen", async () => {
+    const db = getDb();
+    const [removed] = await db.batch([
+      db.delete(ads).returning({ imageUrl: ads.imageUrl }),
+      db.delete(contactMessages),
+      db.delete(newsletterSubscribers),
+    ]);
+    await removeImages(removed.map(({ imageUrl }) => imageUrl));
     refresh();
     return { ok: true };
   });

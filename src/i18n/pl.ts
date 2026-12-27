@@ -191,6 +191,11 @@ const pl = {
   imageError: "Nie udało się dodać zdjęcia. Spróbuj z innym plikiem JPG lub PNG.",
   notFoundTitle: "Nie znaleziono strony",
   notFoundText: "To ogłoszenie nie istnieje lub nie jest już dostępne.",
+  reset: "Resetuj demo",
+  resetTitle: "Wyczyścić wszystkie dane?",
+  resetText: "Usuniesz wszystkie ogłoszenia, firmy, banery, zdjęcia, wiadomości i adresy newslettera wszystkich użytkowników. Przykładowe treści pozostaną. Tego nie można cofnąć.",
+  resetConfirm: "Wyczyść wszystko",
+  resetDone: "Demo jest znowu puste",
   weekdays: ["Pn", "Wt", "Śr", "Cz", "Pt", "So", "Nd"],
   categories: {
     construction: "Budownictwo",

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { AdminOverview } from "@/components/site/ads-lists";
 import { ButtonLink, container, PageHeading } from "@/components/site/layout-parts";
+import { ResetButton } from "@/components/site/reset-button";
 import { getI18n } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,7 +18,12 @@ export default async function AdminPage() {
       <PageHeading
         title={t.adminTitle}
         sub={t.adminSub}
-        action={<ButtonLink href={`/${lang}/panel`} variant="outline">{t.navAccount}</ButtonLink>}
+        action={
+          <div className="flex flex-wrap gap-2">
+            <ResetButton />
+            <ButtonLink href={`/${lang}/panel`} variant="outline">{t.navAccount}</ButtonLink>
+          </div>
+        }
       />
       <Suspense fallback={<p className="text-muted-foreground">{t.loading}</p>}>
         <AdminOverview />
